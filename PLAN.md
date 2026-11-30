@@ -1,0 +1,338 @@
+# Maid Companions: project plan
+
+A standalone 1.12.2 add-on for LittleMaidReengaged (FirisPatch) that makes maids real helpers. It takes over the maid code now in Tricky Trials and Village & Pillage, and adds new jobs and helpers on top.
+
+Written 2026-11-30. Planning only: no code, no repo, nothing removed from TT or V&P yet.
+
+---
+
+## Top recommendations
+
+1. **Name: Maid Companions, modid `maidcompanions`.** Package `com.exiledradio.maidcompanions`. It's an add-on for maids, not a backport. Other names that fit: "Handy Maids" or "Maid Works".
+2. **Our code can be MIT and public on GitHub.** The maid mod uses a custom **non-commercial** license (Japanese, not Chinese; see below). An add-on that ships none of its code isn't bound by it. Two conditions: we never copy code out of LMR, and we compile against it without shipping it. **Decide before uploading to CurseForge:** if any part counts as a "remix" (a mixin into LMR, or copied code), it can't earn CurseForge rewards.
+3. **Use LMR's own plugin API and don't patch it.** FirisPatch has a real extension point: a class marked `@LittleMaidPlugin` that implements `ILittleMaidPlugin` can register new jobs (`EntityModeBase` subclasses). Item triggers are open to us too (`ModeTrigger`), and so are two Forge events. Everything in the MVP fits these hooks plus plain Forge events. No mixins or ASM until a later phase, and only if a feature really needs them.
+4. **Target FirisPatch 9.3.8 `ver.fp.058` + LMLibrary 1.1.5 only.** It's the final release (2021-08-01) and the one our selftests run on. LMR 8.0.1.66 crashes dedicated servers on its own; we only keep the two trigger fallbacks TT/V&P already have for it.
+5. **MVP (1.0.0):** move the mace and crossbow support in, then add these top 5:
+   1. **Follow through portals**: a contracted maid that is following changes dimension with her master.
+   2. **Quartermaster**: she refills the player's torches, arrows, food and blocks from her own inventory.
+   3. **Collector**: holding a bundle, she picks up drops and XP orbs around the player.
+   4. **Porter to any storage**: she deposits into barrels, Sophisticated Storage, Iron Chests and any `IItemHandler`, not just vanilla chests.
+   5. **Field medic**: she feeds the master when hungry and throws healing potions in a fight (an upgrade to the existing Healer job).
+6. **Moving code out of TT and V&P is safe for worlds.** The maid code registers no blocks, items or entities. TT needs one small public `MaceApi` so the add-on can trigger a smash without reaching into TT's internals. The add-on stands down while an old TT or V&P still ships its own maid code, so there's never a double smash.
+
+---
+
+## 1. The maid mod
+
+### Origin and license
+
+- **Repo:** https://github.com/firis-games/LittleMaidReengagedFirisPatch, tag `ver.fp.058` (commit 6148ba5, 2021-08-01). The source and jars were already downloaded to `E:\MincraftModding\Downloads\lmr-src` (`firis/`, `lmlib/`, `jar/LittleMaidReengaged_FirisPatch-9.3.8.fp.058.jar`, `jar/LMLibrary-1.1.5.jar`). That's the same build TT's selftest used, so nothing was downloaded again.
+- **It's Japanese, not Chinese.** The README, comments and license are all in Japanese. Its lineage: MMM's LittleMaidMob (1.6), then LittleMaidReengaged (Verclene, EMB4), then firis-games' unofficial patch. The Chinese mod is **Touhou Little Maid** (TartaricAcid), a different 1.12.2 maid mod with its own task API. That may be what the user had in mind. **Ask the friend which maid mod the pack uses.** This plan assumes LMR FirisPatch.
+- **License:** "LittleMaid Licence" (`LICENSE.md`), built on `original/MMM_LICENSE.md` and `original/Verclene_LICENSE.md`:
+  - It allows videos, modifying/remixing, and copying/redistributing.
+  - It allows **non-commercial use only**. Remixed material must also be made and used non-commercially.
+  - It needs no credit and no license inheritance.
+- **What that means for us:**
+  - **Our own code:** an add-on that calls LMR's API and ships none of its code isn't "remixed material". We can license our code as MIT, the same as the family (Core and V&P are MIT, © 2026 ExiledRadio).
+  - **Mixins/ASM into LMR:** the license explicitly allows modifying it, so these are permitted. Arguably they make the add-on a remix, though, and that would add the non-commercial condition. That's another reason to stay on the API.
+  - **Copied code:** never copy LMR code into our repo. Write jobs from scratch against `EntityModeBase`.
+  - **Distribution:** shipping LMR or LMLibrary jars in our repo or releases is allowed, but unnecessary and best avoided. Compile against them, don't bundle them.
+  - **CurseForge:** a plain listing is fine. Leave rewards **off** for this project to stay clear of the non-commercial clause. That's the user's call.
+
+### Versions in the wild
+
+| Build | Status for us |
+|---|---|
+| LittleMaidReengaged FirisPatch 9.3.8 fp.058 + LMLibrary 1.1.5 | **Target.** Plugin API, events, trigger config. Dedicated servers work. |
+| LittleMaidReengaged 8.0.1.66 (CurseForge "littleMaidMobX" page) | Crashes any dedicated server by itself (a client class in its main class). Only the existing trigger fallbacks (`TriggerSelect`) are kept; no jobs. |
+| LittleMaidMob / LMMX (1.7.10 and older) | Out of scope. |
+| Touhou Little Maid (Chinese, 1.12.2) | A different mod. It could get an adapter later if the friend uses it (Phase 5). |
+
+### Extension points (FirisPatch)
+
+| Hook | What it gives us |
+|---|---|
+| `@LittleMaidPlugin(modid=…)` + `ILittleMaidPlugin.registerLittleMaidMode(MaidModeManager)` | LMR scans for the annotation with the ASM table in its pre-init and calls us during its init. We register `EntityModeBase` subclasses, which become **new jobs**. The class is only loaded when LMR is present, so it can't crash without LMR. |
+| `EntityModeBase` | One instance per maid. Its overridable methods cover the whole job: `priority`, `addEntityMode` (AI task lists), `changeMode`/`setMode`, `isTriggerItem`, `getNextEquipItem`, `checkItemStack` (which drops to pick up), `attackEntityAsMob`, the block search (`isSearchBlock`, `checkBlock`, `executeBlock`…), entity search (`checkEntity`), `updateAITick`/`onUpdate`, `read/writeEntityToNBT`, `onWarp`, `attackEntityFrom`, follow and teleport distances, `isCancelPutChestItemStack`, `getTiles`/`isUsingTile`. |
+| `ModeTrigger` (`registerTrigger`, defaults per selector such as `"Fencer:Sword"`, `"Archer:Bow"`, `"Lumberjack:Trigger"`) | Which held item picks a job. Our own jobs register their own selectors. Existing selectors gain items through reflection on `defaultTrigger`, which is what TT and V&P do now. Each maid saves her own trigger overrides in NBT. |
+| LMR config `Trigger.ItemIds` (`mode:modid:item`), `Favorite.Sugar`, `Favorite.Cake`, arrow and no-cook lists | A pack maker can already add trigger items and sugars with no code. Our guide should mention this. |
+| `EventLMRE.ItemPutChestEvent` (cancelable) | Fires when the porter puts an item in a chest. |
+| `EventLMRE.MaidLevelUpEvent` (cancelable) | Fires on level-up. Our hook for perks and skills. |
+| `ClientEventLMRE.RendererLittleMaidAddLayerEvent` | Lets us add render layers (backpacks, held-item poses, a status icon). Client only. |
+| `IItemSpecialSugar` | Lets our items act as special sugar (buffs or job effects when she eats them). |
+| Public entity methods | `isContract`, `getMaidMasterEntity`, `isMaidContractOwner`, `isMaidWait`, `isFreedom`, `isTracer`, `getMaidModeString`/`setMaidMode`, `addMaidExperience`, `getExperienceHandler().getMaidLevel()`, `setHomePosAndDistance`, `maidInventory` (18 main slots, then armor and hands), `getModeTrigger`, `maidAvatar` (an `EntityPlayerMP` FakePlayer). |
+
+### Jobs already in LMR (fp.058)
+
+| Job (mode string) | Trigger | What it does |
+|---|---|---|
+| Wild / Escort | none | Escort follows the master |
+| Fencer | sword (`Fencer:Sword`) | melee |
+| Bloodsucker | axe (`Fencer:Axe`) | aggressive melee |
+| Archer / Blazingstar | bow (`Archer:Bow`); flint and steel | ranged, fire arrows |
+| Cooking | fuel in hand | runs any `TileEntityFurnace` nearby |
+| Pharmacist | brewing items | runs a brewing stand |
+| Healer | food/potion | feeds or doses the master |
+| Farmer | hoe | tills and harvests `BlockCrops` only |
+| TorchLayer | light-giving `ItemBlock` | lights dark spots |
+| Ripper / TNT-D / Detonator | shears; TNT | shears sheep; TNT jobs |
+| Lumberjack | axe (`Lumberjack:Trigger`) | fells trees, replants |
+| SugarCane | trigger | farms sugar cane |
+| Angler | fishing rod | fishes |
+| Porter modes (`*Port`) | Basic mode with a chest | carries a job's output to a `TileEntityChest` |
+| Playing | snowball | snowball fights |
+
+**Gaps the add-on can fill:**
+- The porter only fills `TileEntityChest`, so barrels and modded storage are ignored.
+- Farmer only harvests `BlockCrops`: no berries, cocoa, nether wart, melons or pumpkins.
+- The follow teleport stays inside one dimension.
+- Fencer pickup is hard-coded to `instanceof ItemSword/ItemAxe` (`checkItemStack`).
+- There's no mining, guarding, restocking or trading.
+- Cooking should already work with V&P's smoker and blast furnace, since `TileEntityFurnaceVariant` extends `TileEntityFurnace`. It needs a check: a smoker refuses non-food.
+
+### Contract, owner, levels
+
+- **Contract:** `EntityTameable` plus a time limit fed by sugar. When the contract runs out she becomes "free/wild" again (`isRemainsContract`, `getContractLimitDays`). An everyone's-maid config exists.
+- **Modes:** wait (sit), freedom (works around her home position), tracer, follow.
+- **Experience:** `LMExperienceController` holds her level and exp, and levels raise her max HP. Sources call `addMaidExperience(float)`. `MaidLevelUpEvent` fires on level-up. Our progression features build on this rather than adding a second level system.
+
+---
+
+## 2. Family maid code inventory and migration
+
+`git grep` for `littlemaid`, `net.blacklab`, `lmreengaged` and `maid` across all 10 repos in `Workspaces\release` (branch `release-1128`) found two places:
+
+### Tricky Trials (TT 1.1.2, GitHub test build `v1.1.2`)
+
+| File | What it is | Moves? |
+|---|---|---|
+| `mace/LittleMaidMace.java` | Adds the mace to the `Fencer:Sword` triggers (FirisPatch) or the `TriggerSelect "Sword"` list (8.0.1). On `LivingHurtEvent` HIGHEST/LOWEST, a chance smash for maids (sound, dust, knockback, Wind Burst that spares friends). | **Moves.** It uses TT internals: `ItemMace.canSmash/SMASH_FALL/WIND_BURST/SMASH_REACH`, `WindBurst`, `MaceContent`, `Content.sound`, `MaceEvents`. |
+| `ModConfig.mace.littleMaid {enabled, smashChance=25, smashHeight=3.0}` | config section | **Moves** (imported once, see below). |
+| `TrickyTrialsBackport.java:127-130` | load-complete `LittleMaidMace.install()` call | removed |
+| `en_us.lang:23-26, 346-349` + the other 17 langs | config names and tooltips | removed (TT), rebuilt in the add-on |
+| `selftest/LittleMaidSelfTest.java`, its `SelfTestRunner` entry | selftest `littlemaid` (475/0) | **Moves** |
+| `docs/curseforge/CHANGELOG.md:4`, `DESCRIPTION.md:158` | text | changelog stays as history; description line replaced by "maid support: see Maid Companions" |
+
+**What TT keeps (new, small):** a public `api/MaceApi`, next to the existing `api/TrialChambersApi`:
+- `isMace(ItemStack)`
+- `canSmash(EntityLivingBase)`
+- `smashFall()`
+- `smashEffects(EntityLivingBase attacker, EntityLivingBase target, ItemStack mace, float fall, Predicate<Entity> spared)`: sound, dust, knockback and Wind Burst, which already exist in `ItemMace` and `LittleMaidMace`.
+
+The add-on calls it from a class that loads only when `trickytrialsbackport` is loaded. The smash damage itself still comes from TT's own `MaceEvents.onHurt`, which reads `fallDistance`. That's why the add-on only has to raise the maid's `fallDistance` before TT's handler runs, which is what `LittleMaidMace` does now. Without `MaceApi` (an older TT), the add-on falls back to damage only and skips the effects.
+
+### Village & Pillage (VillagerBackport, since 2.7.6, commit 27301d5)
+
+| File | What it is | Moves? |
+|---|---|---|
+| `compat/LittleMaidCompat.java` | adds `villagerbackport:crossbow` to the `Archer:Bow` triggers | **Moves** |
+| `VillagerBackport.java:199` | the install call | removed |
+| `crossbow/ItemCrossbow.drawNeeded` | any `FakePlayer` loads at any draw | **Stays.** It's generic fake-player behavior (deployers, auto-users), not maid code. The javadoc wording gets neutral. |
+| `selftest/LittleMaidSelfTest.java` (113 lines) and its runner entry | crossbow trigger test | **Moves.** V&P keeps a FakePlayer crossbow test. |
+| `docs/curseforge/CHANGELOG.md:65` | text | stays as history |
+
+No other repo (Core, UA, Buzzy Bees, Nether Update, C&C, Wild Update, T&T, Game Drops) has maid code.
+
+### Without breaking worlds or configs
+
+- **Worlds:** no maid code registers anything, so nothing is missing when it goes. Each maid's saved trigger overrides (`lmreengaged:MODETRIGGER`) name items by registry name. The mace and crossbow items stay in TT and V&P, so those entries still resolve.
+- **Overlap while old jars exist** (the friend has TT 1.1.2 now):
+  - The add-on checks for `com.exiledradio.trickytrialsbackport.mace.LittleMaidMace` and `com.exiledradio.villagerbackport.compat.LittleMaidCompat`.
+  - If one is present, it logs "Tricky Trials still handles maid maces; update it" and skips its own copy of that feature.
+  - Adding a trigger is idempotent (`containsKey`), so only the smash events need this guard.
+  - No double smash, no double knockback.
+- **Config:** a changed `@Config` never reaches installed instances (`feedback_forge_config_defaults_dont_migrate`).
+  - On first start, if `config/maidcompanions.cfg` doesn't exist yet, the add-on reads `mace.littleMaid.*` from `config/trickytrialsbackport.cfg` and copies the values.
+  - TT drops the section. Forge leaves the orphaned keys in the old file, which is harmless.
+- **Release order:**
+  1. Maid Companions 1.0.0 ships.
+  2. TT's and V&P's next builds drop the maid code, with the changelog line "LittleMaidMob support moved to Maid Companions".
+  3. Under the beta rule (`feedback_beta_builds_not_released`), TT 1.1.2 is still a GitHub test build. The removal can go into the 1.1.2 jar in place, or into 1.1.3. The user decides.
+- **Core update notices:** whether the add-on appears in Core's `Family.java` / `updates/*.json` is the user's call. It isn't a backport.
+
+---
+
+## 3. Idea catalog
+
+**Hook key:**
+- **P**: a new job via the plugin API (`EntityModeBase`)
+- **T**: add items to an existing job's triggers
+- **E**: Forge events on the maid or her avatar, or a server tick handler over maids
+- **R**: reflection into LMR fields
+- **X**: a mixin (MixinBooter, late loader); last resort
+
+**Effort:** S is about a day, M a few days, L a week or more. **Needs:** the family mods are always optional; "vanilla" means nothing extra.
+
+### Combat
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Mace fencer** (moved) | a fencer with a mace; 25% of hits smash as if from 3 blocks | T + E (+ TT `MaceApi`) | S (port) | low, already tested | TT |
+| **Crossbow archer** (moved) | an archer with a crossbow loads as she draws and fires next shot | T | S (port) | low | V&P |
+| Mace pickup | a fencer picks up a dropped mace like a sword | E: a tick handler pulls nearby matching drops into her inventory, no ASM | S | low | TT |
+| **Spear lancer** | holding a spear: a charge attack on targets 4+ blocks away, a jab up close | P (new `Lancer` job) + E | M | med (the charge needs her move speed boosted briefly) | TT 1.21.11 spears |
+| Trident thrower | holding a trident: throws it at range and it returns (Loyalty) or she fetches it; Riptide in rain | P (`Harpooner`) | M | med (thrown entity owner = avatar) | UA |
+| **Shield bearer** | a shield in her offhand blocks frontal hits and raises when a creeper is near | E (`LivingAttackEvent` on the maid: angle check, cancel, durability) | S | low | vanilla |
+| Wind charge support | archer/fencer throws wind charges to knock mobs off the master or break falls | E/P | M | low | TT |
+| Potion combat | throws splash Harming at undead and Healing at the master; drinks Fire Resistance in lava | extends the Healer job via E, or a P `Alchemist` | M | low | vanilla |
+| **Bodyguard / guard stance** | "guard me" (whistle item): she targets anything that hurts or is attacked by the master, never strays past 8 blocks, returns when the fight ends | P (`Guard`) or E on `LivingAttackEvent` setting her target | M | med (target-selection feedback, `feedback_ai_mutex_hides_bookkeeping`) | vanilla |
+| Totem guardian | a maid holding a Totem pops it when the master would die and loses it | E (`LivingDeathEvent` on the master) | S | low; check balance | vanilla |
+| Raid defender | maids in freedom mode near a village fight raiders and won't hit villagers or iron golems | E (target filter) | S | low | V&P raids |
+| Ranged ammo variety | tipped and spectral arrows, fireworks in crossbows | T/E | S | low | V&P |
+
+### Gathering
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Collector (allay-like)** | holding a bundle, she sweeps drops and XP within 8 blocks of the master. A note or item frame shown to her filters what she keeps. XP is stored and paid back on interact. | P (`Collector`) | M | low | TT bundle (or vanilla fallback: any item set by config) |
+| **Mining buddy** | holding a pickaxe and following, she mines the rest of an ore vein the master started and the cobble around a tunnel face, placing torches with the TorchLayer logic | P (`Miner`) + E (`BlockEvent.BreakEvent` from the master) | L | high (griefing; needs ownership/claim respect and a whitelist of ores and stone) | vanilla; C&C deepslate ores |
+| Brushing archaeologist | holding a brush, she brushes suspicious sand and gravel nearby and loot drops for the master | P (`Archaeologist`) | M | med (T&T block API) | T&T |
+| **Harvest everything** | farmers also harvest berries, cocoa, nether wart, melons, pumpkins, glow berries and sweet berries, and replant | P (`Harvester`, a hoe plus a seed-bag trigger) or E alongside Farmer | M | low | V&P berries, C&C glow berries, Nether Update |
+| Beekeeper | holding a glass bottle or shears, she harvests full hives (bottles or shears) with a campfire under them, and never angers bees | P (`Beekeeper`) | M | low | Buzzy Bees, V&P campfire |
+| Angler+ | uses the Lure/Luck enchantments, fishes from boats; UA fish buckets | extend Angler via E | S | low | UA |
+| Shepherd+ | the Ripper also milks cows, collects eggs, and shears mooshrooms/snow golems | E | S | low | vanilla |
+| Lumberjack+ | knows modern logs (cherry, mangrove, pale oak, crimson/warped stems) via LMR's `lj_log_block_ids` config defaults | config + T | S | low | family woods |
+| Sniffer handler | leads a sniffer and collects the seeds it digs up | E | M | med | T&T |
+
+### Utility
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Quartermaster (restock the player)** | while she follows, if the master's torches, arrows, food, building blocks or rockets fall below a threshold in the hotbar, she tops them up from her inventory, with a chat line or sound | E (server tick over contracted following maids) | S/M | low (only moves items between two inventories, both server-side) | vanilla |
+| **Porter to any storage** | the porter and freedom maids deposit into barrels, shulker boxes, Sophisticated Storage/Backpacks, Iron Chests and any `IItemHandler` | E (cancel `ItemPutChestEvent` for non-chest targets) + P (`Porter+` that searches `IItemHandler` tiles) | M | med (LMR's porter is chest-only internally) | V&P barrel, Sophisticated Storage |
+| Restock from chests | a maid at a "supply chest" (shown with a stick) refills her own torches, arrows, sugar and food before following | P/E | M | low | vanilla |
+| Sorting maid (copper golem style) | in freedom mode, she moves items from an input chest to chests that already hold the same item | P (`Sorter`) | M | med (performance: cap scans per tick) | vanilla; TT copper chests as input |
+| Backpack maid | equip a Sophisticated Backpack on her back: a bigger inventory (render layer) | E + client layer + R into the backpack capability | L | high (two mods' inventories) | Sophisticated Backpacks Legacy |
+| Light keeper | the TorchLayer also uses lanterns, soul torches, sea pickles and glow lichen, and replaces broken lights in her home area | T + config | S | low | V&P lanterns, Nether Update soul torch |
+| **Modern cooking** | the cook uses smokers (food only), blast furnaces (ores only) and campfires (raw meat) | E/P (route each item by recipe type) | S/M | low; first verify the current behavior with a smoker | V&P |
+| Brewer+ | the Pharmacist brews from a config "recipe list", e.g. keeps 3 Healing II ready | extend via E | M | low | vanilla |
+| Composter | freedom maids compost surplus seeds and saplings and take the bonemeal to the farmer | P/E | S | low | V&P composter |
+| Rancher | holding wheat, seeds or carrots, she breeds pens to a cap (config, default 10 per type) and feeds babies | P (`Rancher`) | M | low; the cap stops lag farms | vanilla; Buzzy Bees bees (flowers) |
+| Merchant maid | given emeralds, she trades with a chosen villager for a chosen offer and brings the result to the porter chest | P | L | high (trade GUI-less API, V&P restock rules) | V&P |
+| Repair maid | uses a grindstone to strip curses for XP, or an anvil to combine damaged tools with materials | P | M | med | V&P grindstone |
+| Piglin barterer | in the Nether, given gold, she barters with piglins and collects the drops | P/E | M | med | Nether Update |
+
+### Exploration
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Follow through portals** | contracted following maids within 16 blocks go through the Nether/End portal with the master (config: all following maids, or only the ones within range) | E (`PlayerChangedDimensionEvent`, server: `changeDimension` per maid, re-sync the avatar) | M | **high**: avatar FakePlayer world, LMR's `onWarp`, chunk loading. A key test target. | vanilla |
+| Rides along | the maid sits on the master's horse/camel/strider/happy ghast as a passenger, and sits in boats | E (`startRiding` on dismount/interact) | M | med (LMR riding code is commented out) | T&T camel, NU strider, GD happy ghast |
+| Elytra follow | if the master flies with an elytra and she has one, she glides or teleports to them on landing | E | M | med | vanilla |
+| Locator bar dots | each contracted maid shows as a colored dot on the locator bar | E + TT locator API (if public) | S | low | TT locator bar |
+| Swim and breathe | Respiration/Turtle Shell helmets and conduits work on her; she follows underwater | E | S | low | UA |
+| Spyglass scout | a "scout" maid on high ground marks hostiles on the HUD | P + client | L | med | C&C spyglass |
+| Waystone/teleport follow | maids follow Waystones, RFTools and `/tpa` teleports in the same dimension | E (`EnderTeleportEvent`, position-jump detection) | S | low | — |
+
+### Base defense
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Patrol** | a stick or a set of banners marks points and the maid walks the loop, fighting what she meets | P (`Patrol`) | M | med (pathing cost, `feedback_follow_range_is_pathfinding_cost`) | vanilla |
+| Alarm | a guard maid rings a nearby bell or blows a goat horn when a hostile comes near home, and sends the master a chat message | E | S | low | V&P bell, C&C goat horn |
+| Raid response | when a raid starts at her home village, freedom maids gather at the bell | E (V&P raid events) | S | low | V&P raids |
+| Wall menders | she replaces broken blocks in a marked area from a chest (creeper repair) | P | L | high (block state snapshots, griefing rules) | vanilla |
+
+### Progression
+
+| Idea | Player sees | Hook | Effort | Risk | Needs |
+|---|---|---|---|---|---|
+| **Job skills from levels** | each job gets perks at levels 10/20/30 (fencer: crit chance; farmer: bonemeal; porter: a bigger carry radius), listed in her GUI tooltip | E (`MaidLevelUpEvent`) + saved per-maid NBT (our capability) | M | low | vanilla |
+| Gear tiers | her armor gives real stats; enchantments on her weapon work through the avatar (check what already works) | test first; E | S | low | vanilla |
+| Training sugars | special sugars (`IItemSpecialSugar`) give XP, buffs or temporary skills | own items | S | low | vanilla |
+| Bond | the contract length and her bonus stats grow with time spent near the master | E | S | low | vanilla |
+
+### Pack-maker hooks
+
+| Idea | What the pack maker gets | Effort |
+|---|---|---|
+| **Config** | per-feature on/off and numbers. Forge `@Config`; Core's settings screen when Core is installed. | S |
+| **Data-driven jobs** | `config/maidcompanions/jobs/*.json`: a job = a trigger list (item ids, ore dict), behaviors from our palette (`collect`, `deliver`, `harvest`, `guard`, `patrol`), area, priority, perks. Same pattern as TT's trial-chamber pack JSON. Checked on server start, with errors logged with file and line. | M |
+| **CraftTweaker** | `mods.maidcompanions.Jobs.addTrigger("Fencer", <item>)`, `Sugars.add(<item>, heal)`, `Skills.set(job, level, perk)`. The same zenscript style as Core's `docs/CRAFTTWEAKER.md`. | M |
+| Public API + events | `MaidCompanionsApi`, `MaidJobEvent`, `MaidRestockEvent` and `MaidDimensionFollowEvent` (all cancelable) for the pack's own scripts and mods | S |
+| **Guide** | `docs/GUIDE.md`: each job, its trigger, examples, LMR's own config keys (`Trigger.ItemIds` and so on) and the JSON format. An in-game book is optional (Patchouli if present). | S |
+
+---
+
+## 4. Architecture
+
+- **Mod:**
+  - `@Mod(modid="maidcompanions", name="Maid Companions", dependencies="after:lmreengaged;after:trickytrialsbackport;after:villagerbackport;after:backportcore;…")`.
+  - LMR is a **soft** dependency: without it, the mod logs one line and does nothing, so packs can leave it installed.
+  - Jobs live in a `@LittleMaidPlugin(modid="lmreengaged")` class, so LMR alone triggers class loading.
+- **Builds:**
+  - Compile against a **deobf (dev) jar** of FirisPatch fp.058 and LMLibrary built from source, with plain `compile`/`provided` and no `flatDir` deobfCompile (`feedback_flatdir_shadows_deobfcompile`). Not shipped.
+  - Forge 14.23.5.2847 (`project_forgegradle_2847_ceiling`), FG2.3, the same Gradle layout as the backports.
+  - Check that `reobfJar` really ran (`feedback_reobfjar_silently_skips`).
+- **Optional integrations:** one class per mod in `compat/<modid>/`, reached only after `Loader.isModLoaded`, and only through a call that names no type from that mod.
+
+  | Mod | Used for |
+  |---|---|
+  | TT | `MaceApi`, spear, wind charge, bundle, locator bar |
+  | V&P | crossbow, barrel, smoker/blast furnace/campfire, composter, bell, raids, berries |
+  | UA | trident |
+  | Buzzy Bees | hives |
+  | T&T | brush, camel |
+  | C&C | glow berries, goat horn, deepslate ores |
+  | NU | strider, soul torch, piglins |
+  | Wild Update | — |
+  | Game Drops | happy ghast |
+  | Sophisticated Storage/Backpacks Legacy | storage targets, backpack layer |
+
+  For items alone, registry names are enough (`trickytrialsbackport:mace`) and need no class link.
+- **Client/server split** (`feedback_sided_class_verification_crash`, `feedback_sideonly_calls_kick_on_servers`):
+  - All job logic is server-side.
+  - Client code (render layers via `RendererLittleMaidAddLayerEvent`, any HUD) lives in `client/`, reached through `ClientSetup.init()` with no client types in signatures.
+  - Run `tools/sideonly_scan.py` before every release.
+  - Every phase ends with a dedicated-server boot.
+- **Hook ladder:** config/triggers → plugin jobs → Forge events → reflection → mixin (never in the MVP).
+  - If a mixin is ever needed (Fencer pickup is the only candidate so far, and the tick handler avoids it), it goes through MixinBooter's late loader (`feedback_late_register_cross_mod_mixins`).
+  - It would be opt-in, and we'd check whether it makes the add-on a "remix" under LMR's license.
+- **Saved data:**
+  - Per-maid state goes in a Forge capability on `EntityLittleMaid`, saved under `maidcompanions:*`. If our mod is removed, LMR ignores the keys.
+  - Our jobs' own NBT goes through `EntityModeBase.read/writeEntityToNBT`.
+  - Removing the add-on while a maid is in one of our modes: LMR falls back to its default mode. Verify this in Phase 1.
+- **Config and settings:**
+  - Forge `@Config` (`maidcompanions.cfg`). Category classes extend Object (`feedback_forge_config_category_extends_object`).
+  - With Backport Core installed: `BackportSettings.register("maidcompanions")` (Core's settings screen, `docs/SETTINGS.md`), called from a Core-only class.
+  - Without Core: Forge's `GuiFactory`.
+- **Lang:**
+  - 18 languages with the family tool (`tools/lang/build_langs.py` + `langs.json`, `reference_backport_lang_tool`).
+  - Mod names stay untranslated (Rule 3). The mod needs `pack.mcmeta` (`feedback_lang_pack_format_2_adapter`).
+  - Recommended: the friend may want Japanese and Chinese most, given the maid audience.
+- **Self-test and rig:**
+  - A `selftest` source set like TT's, run with `-Pselftest=all` (`feedback_selftest_flag_needs_value`).
+  - Suites: `mace` (moved), `crossbow` (moved), then one suite per job. Each contracts a maid (`setFirstContract`), sets her hand slot plus `maidInventory.markDirty()`, and ticks `maid.onUpdate()` with 32 loaded blocks (`reference_littlemaid_internals`).
+  - Dev runs need FirisPatch + LMLibrary in the class path. Mixin-based family jars may need the DeobfJar setup (`feedback_dev_run_srg_mixin_mods`).
+  - Test rigs:
+    - `G:/VBPTest/maidcompanions`: a dedicated server with LMR + TT + V&P + Core, its own port.
+    - A Cleanroom client in the Backport Showcase for play-testing.
+  - Delete the test world when jars change (`feedback_dev_server_missing_blocks_prompt`). Kill test servers by PID (`feedback_kill_test_servers_by_pid`).
+- **Repo layout:**
+  - `Workspaces/MaidCompanions/` (this folder): `src/main`, `src/selftest`, `docs/` (GUIDE, CRAFTTWEAKER, JOBS_JSON), `docs/curseforge/` (DESCRIPTION, CHANGELOG), `tools/lang`, `LICENSE` (MIT), and a `README` that credits LMR and links its license.
+  - Copy the family Gradle skeleton.
+
+---
+
+## 5. Roadmap
+
+| Phase | Version | Contents | Done when |
+|---|---|---|---|
+| 0 | — | Ask the friend: which maid mod and build, which modpack mods, which helpers matter most. User approves the name, license and repo. | answers in hand |
+| **1: MVP** | 1.0.0 | Skeleton (Gradle, dev jars of LMR, config, lang, selftest, rig). **Moved:** the mace fencer (with `MaceApi` in TT and a fallback without it) and the crossbow archer, including the overlap guard and the TT config import. **New:** follow through portals, Quartermaster, Collector, Porter to any storage, Field medic. Guide v1. | selftest all green on the dev server; release jar boots on the dedicated rig with LMR only, with LMR + TT 1.1.2 (guard stands down), and with neither; a play-test in the client |
+| 1b | TT 1.1.2/1.1.3, V&P next | Remove the maid code from TT and V&P, add `MaceApi` to TT, update changelogs/descriptions, update Core notices if the user wants | both mods' selftests green; a world with maces/crossbow maids loads fine |
+| 2: combat | 1.1.0 | Shield bearer, Bodyguard stance, Spear lancer, Trident thrower, Wind charges, Potion combat, Totem guardian, Raid defender, Mace pickup | per-job selftests |
+| 3: farm and home | 1.2.0 | Harvest everything, Beekeeper, Modern cooking, Composter, Rancher, Light keeper, Restock from chests, Sorting maid | — |
+| 4: progression and pack tools | 1.3.0 | Job skills from levels, training sugars, Bond, **data-driven jobs JSON**, **CraftTweaker**, public API/events, guide v2 | a pack example folder in `docs/examples` |
+| 5: exploration and big jobs | 1.4.0+ | Rides along, Elytra follow, Locator bar dots, Patrol, Alarm, Mining buddy, Archaeologist, Merchant, Repair, Backpack maid; a Touhou Little Maid adapter if the friend needs it | — |
+
+---
+
+## 6. Decisions for the user
+
+1. **Name:** ~~"Maid Companions" (`maidcompanions`)?~~ **Approved 2026-11-30.** The modid is permanent once released.
+2. **License:** ~~MIT, GitHub `ExiledRadio/MaidCompanions`?~~ **Approved 2026-11-30: MIT, GitHub repo `ExiledRadio/MaidCompanions`.** We never copy LMR code into it.
+3. **CurseForge:** list it? If so, rewards off (LMR's non-commercial clause)? Or GitHub-only for the friend?
+4. **TT removal timing:** in the 1.1.2 test jar in place, or in 1.1.3?
+5. **Family listing:** in Core's update notices and settings screen list, or kept separate?
+6. **For the friend:** which maid mod and version, and the top 3 helpers they want first. The MVP five above are my pick.
