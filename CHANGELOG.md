@@ -1,12 +1,27 @@
-# 1.0.0
+# Changelog
 
-First release. An add-on for LittleMaidReengaged FirisPatch 9.3.8.
+### 1.0.0
 
-*   **Follow**: maids following you go through Nether and End portals with you, and follow long teleports and your respawn.
-*   **Quartermaster**: a maid following you tops up the torches, arrows, food, blocks and rockets in your hotbar from her inventory.
-*   **Collector** job: a bundle or a hopper in her hand. She picks up drops and experience around you; the experience goes to you.
-*   **Porter**: a maid working on her own with a full inventory uses any container (barrels, shulker boxes, modded storage), not only vanilla chests.
-*   **Field medic**: a maid following you heals you with Healing or Regeneration potions, cures harmful effects with milk, and feeds you.
-*   **Mace**: fencer maids fight with Tricky Trials Backport's mace; 25% of their hits smash. Moved here from Tricky Trials 1.1.2, whose settings are copied over on first start. With Tricky Trials 1.1.2 still handling it, this stands down.
-*   **Crossbow**: archer maids use Village & Pillage Backport's crossbow. Moved here from Village & Pillage.
-*   Settings in Backport Core's settings screen when Core is installed. 18 languages.
+First release.
+
+- **Follow**:
+  - Maids following you go through Nether and End portals with you.
+  - They also follow long teleports (waystones, `/home`, `/tp`) and your respawn.
+  - Each one arrives with her job, contract and inventory.
+- **Quartermaster**: a maid following you tops up the low stacks in your hotbar and offhand from her inventory: torches, arrows, food, blocks and rockets.
+  - She never gives away her sugar or cake, an archer's arrows, or a torch layer's lights.
+- **Collector** job: a bundle or a hopper in her hand.
+  - She picks up every drop around you and goes after experience orbs.
+  - The experience goes to you, or to her own level if you set it that way.
+- **Porter**: a maid working on her own with a full inventory empties it into any container with 18 slots or more: barrels, shulker boxes, Iron Chests, Sophisticated Storage.
+  - LittleMaidReengaged's own porter only fills vanilla chests, so a vanilla chest nearby still comes first.
+- **Field medic**: a maid following you looks after you.
+  - At low health she uses a Healing or Regeneration potion: she throws splash potions on you and keeps the bottle from a drinkable one.
+  - She cures poison, wither and other harmful effects with milk, but never takes an omen away.
+  - When you're hungry, she feeds you the food that fills you best. A Healer maid keeps her own feeding job and only adds the milk.
+- **Mace** (Tricky Trials Backport): fencer maids fight with the mace.
+  - Maids don't jump, so 25% of their hits smash as if from a 3-block fall, with the sound, the dust, the knockback and Wind Burst. You, other maids and your pets are never knocked back.
+  - This moved here from Tricky Trials 1.1.2, and its settings are copied over on first start. While Tricky Trials 1.1.2 still has its own version switched on, that one runs and this one stands down, so no hit smashes twice.
+- **Crossbow** (Village & Pillage Backport): archer maids use the crossbow. Moved here from Village & Pillage.
+- Every helper can be switched off on its own, in `config/maidcompanions.cfg` or under Mod Options. With Backport Core installed, the settings are in its settings screen.
+- 18 languages.
