@@ -2,7 +2,27 @@
 
 A standalone 1.12.2 add-on for LittleMaidReengaged (FirisPatch) that makes maids real helpers. It takes over the maid code now in Tricky Trials and Village & Pillage, and adds new jobs and helpers on top.
 
-Written 2026-11-30. Planning only: no code, no repo, nothing removed from TT or V&P yet.
+Written 2026-11-30.
+
+## Status (2026-11-30)
+
+**Phase 1 (1.0.0) is built and tested; nothing is pushed or released.**
+
+- In the add-on: the mace and crossbow (moved), follow through portals and teleports, Quartermaster, the Collector job, Porter to any storage, and Field medic.
+- Hooks used: LittleMaidReengaged's plugin API, Forge events, and reflection for the triggers. No mixins.
+- Self-tests:
+  - dev server: 49/0;
+  - real Forge server with Tricky Trials 1.1.2 (its maid mace still on, so ours stands down) and V&P 2.8.1: 60/0;
+  - the same server with Tricky Trials' maid mace off, so ours runs and its settings import is tested: 61/0;
+  - LittleMaidReengaged only: 49/0;
+  - without LittleMaidReengaged: boots, does nothing.
+- Dev client reaches the main menu. Client-only scan: 0 classes.
+- Not tested:
+  - real play in a client (a player walking through a portal, the hotbar refill as you play);
+  - LittleMaidReengaged 8.0.1 (it can't run a dedicated server).
+- Not done yet:
+  - Phase 1b, removing the maid code from TT and V&P. TT needs no `MaceApi` after all: Wind Burst is reached by reflection on TT's public `WindBurst`.
+  - the GitHub repo.
 
 ---
 

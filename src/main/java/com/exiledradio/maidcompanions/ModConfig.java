@@ -1,0 +1,193 @@
+package com.exiledradio.maidcompanions;
+
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
+import net.minecraftforge.fml.client.event.ConfigChangedEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+/**
+ * {@code config/maidcompanions.cfg}. Every helper has its own switch. Category classes extend Object (a subclassed
+ * category crashes 1.12's config loader).
+ */
+@Config(modid = MaidCompanions.MOD_ID)
+@Config.LangKey("config.maidcompanions")
+public final class ModConfig {
+
+    @Config.Comment("Fencer maids fight with Tricky Trials Backport's mace. Does nothing without it.")
+    @Config.LangKey("config.maidcompanions.mace")
+    public static final Mace mace = new Mace();
+
+    @Config.Comment("Archer maids use Village & Pillage Backport's crossbow. Does nothing without it.")
+    @Config.LangKey("config.maidcompanions.crossbow")
+    public static final Crossbow crossbow = new Crossbow();
+
+    @Config.Comment("Maids that are following you go through Nether and End portals with you.")
+    @Config.LangKey("config.maidcompanions.follow")
+    public static final Follow follow = new Follow();
+
+    @Config.Comment("A maid following you tops up the stacks in your hotbar from her own inventory.")
+    @Config.LangKey("config.maidcompanions.quartermaster")
+    public static final Quartermaster quartermaster = new Quartermaster();
+
+    @Config.Comment("Collector maids: a bundle in her hand makes her pick up drops and experience around you.")
+    @Config.LangKey("config.maidcompanions.collector")
+    public static final Collector collector = new Collector();
+
+    @Config.Comment("A maid working on her own with a full inventory empties it into any nearby container, not only chests.")
+    @Config.LangKey("config.maidcompanions.porter")
+    public static final Porter porter = new Porter();
+
+    @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
+    @Config.LangKey("config.maidcompanions.medic")
+    public static final Medic medic = new Medic();
+
+    private ModConfig() {
+    }
+
+    public static final class Mace {
+        @Config.RequiresMcRestart
+        @Config.Comment("Fencer maids take the mace as a sword.")
+        @Config.LangKey("config.maidcompanions.mace.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment({"Maids do not jump, so a maid's mace hit smashes this often, in percent.",
+                "A maid that really falls more than 1.5 blocks always smashes, as a player does."})
+        @Config.LangKey("config.maidcompanions.mace.smashChance")
+        @Config.RangeInt(min = 0, max = 100)
+        public int smashChance = 25;
+
+        @Config.Comment({"The fall a maid's chance smash hits as, in blocks. 3 adds 12 damage, 8 adds 22.",
+                "Density adds 0.5 per block per level, as for a player."})
+        @Config.LangKey("config.maidcompanions.mace.smashHeight")
+        @Config.RangeDouble(min = 2.0, max = 64.0)
+        public double smashHeight = 3.0;
+    }
+
+    public static final class Crossbow {
+        @Config.RequiresMcRestart
+        @Config.Comment("Archer maids take the crossbow as a bow.")
+        @Config.LangKey("config.maidcompanions.crossbow.enabled")
+        public boolean enabled = true;
+    }
+
+    public static final class Follow {
+        @Config.Comment("Maids follow you to another dimension.")
+        @Config.LangKey("config.maidcompanions.follow.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("How close to you a maid must be when you go through, in blocks.")
+        @Config.LangKey("config.maidcompanions.follow.range")
+        @Config.RangeInt(min = 1, max = 64)
+        public int range = 16;
+
+        @Config.Comment("Also through the End portal, and back from the End.")
+        @Config.LangKey("config.maidcompanions.follow.end")
+        public boolean end = true;
+    }
+
+    public static final class Quartermaster {
+        @Config.Comment("Maids keep your hotbar stocked.")
+        @Config.LangKey("config.maidcompanions.quartermaster.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment({"What she tops up. Item ids (modid:name or modid:name:meta) or groups:",
+                "#torch (blocks that give light), #arrow, #food, #block (other placeable blocks), #firework."})
+        @Config.LangKey("config.maidcompanions.quartermaster.items")
+        public String[] items = {"#torch", "#arrow", "#food", "#block", "#firework"};
+
+        @Config.Comment("She tops a stack up once it is down to this many, or fewer.")
+        @Config.LangKey("config.maidcompanions.quartermaster.threshold")
+        @Config.RangeInt(min = 1, max = 63)
+        public int threshold = 8;
+
+        @Config.Comment("How close she must be, in blocks.")
+        @Config.LangKey("config.maidcompanions.quartermaster.range")
+        @Config.RangeInt(min = 1, max = 32)
+        public int range = 8;
+
+        @Config.Comment("Tell you on the action bar when she hands something over.")
+        @Config.LangKey("config.maidcompanions.quartermaster.message")
+        public boolean message = true;
+    }
+
+    public static final class Collector {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Collector job.")
+        @Config.LangKey("config.maidcompanions.collector.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a collector when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as collector:modid:name."})
+        @Config.LangKey("config.maidcompanions.collector.triggers")
+        public String[] triggers = {"trickytrialsbackport:bundle", "minecraft:hopper"};
+
+        @Config.Comment("How far around her she goes for experience, in blocks.")
+        @Config.LangKey("config.maidcompanions.collector.range")
+        @Config.RangeInt(min = 2, max = 24)
+        public int range = 10;
+
+        @Config.Comment("Experience she collects goes to you. Off, it levels her up instead.")
+        @Config.LangKey("config.maidcompanions.collector.experienceToMaster")
+        public boolean experienceToMaster = true;
+    }
+
+    public static final class Porter {
+        @Config.Comment("Maids use any container, not only chests.")
+        @Config.LangKey("config.maidcompanions.porter.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("How far she looks for a container, in blocks.")
+        @Config.LangKey("config.maidcompanions.porter.range")
+        @Config.RangeInt(min = 2, max = 32)
+        public int range = 12;
+
+        @Config.Comment("The fewest slots a container must have (LittleMaidReengaged's own chest rule is 18).")
+        @Config.LangKey("config.maidcompanions.porter.minSlots")
+        @Config.RangeInt(min = 1, max = 256)
+        public int minSlots = 18;
+
+        @Config.Comment("Blocks she never puts things in, modid:name.")
+        @Config.LangKey("config.maidcompanions.porter.blacklist")
+        public String[] blacklist = {};
+    }
+
+    public static final class Medic {
+        @Config.Comment("Maids look after you.")
+        @Config.LangKey("config.maidcompanions.medic.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("She feeds you when your hunger is at this or lower (20 is full).")
+        @Config.LangKey("config.maidcompanions.medic.hunger")
+        @Config.RangeInt(min = 0, max = 19)
+        public int hunger = 14;
+
+        @Config.Comment("She heals you with a potion when your health is at this share of the most, in percent, or lower.")
+        @Config.LangKey("config.maidcompanions.medic.health")
+        @Config.RangeInt(min = 1, max = 99)
+        public int health = 40;
+
+        @Config.Comment("She gives you milk when you are poisoned, withering or otherwise harmed by an effect.")
+        @Config.LangKey("config.maidcompanions.medic.milk")
+        public boolean milk = true;
+
+        @Config.Comment("How close she must be, in blocks.")
+        @Config.LangKey("config.maidcompanions.medic.range")
+        @Config.RangeInt(min = 1, max = 16)
+        public int range = 5;
+    }
+
+    @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)
+    public static final class Sync {
+        private Sync() {
+        }
+
+        @SubscribeEvent
+        public static void onChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
+            if (MaidCompanions.MOD_ID.equals(event.getModID())) {
+                ConfigManager.sync(MaidCompanions.MOD_ID, Config.Type.INSTANCE);
+            }
+        }
+    }
+}

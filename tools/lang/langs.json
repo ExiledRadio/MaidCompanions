@@ -1,0 +1,9 @@
+{
+  "modid": "maidcompanions",
+  "lang_dir": "src/main/resources/assets/maidcompanions/lang",
+  "mojang_versions": ["26.3", "1.14.4"],
+  "config_classes": ["src/main/java/com/exiledradio/maidcompanions/ModConfig.java"],
+  "ours_prefixes": ["config.", "maidcompanions.", "littleMaidMob."],
+  "banned_words": [],
+  "cache": "G:/MojangLang"
+}

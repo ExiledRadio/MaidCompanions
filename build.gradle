@@ -1,0 +1,140 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = "forge"
+            url = "https://maven.minecraftforge.net/"
+        }
+        maven {
+            name = "github"
+            url = "https://github.com/juanmuscaria/maven/raw/master"
+        }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle2:[2.3-1.0.0-SNAPSHOT,)'
+    }
+}
+
+apply plugin: 'eclipse'
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+repositories {
+    // LittleMaidReengaged FirisPatch and LMLibrary. Not committed (their license is non-commercial and they are not
+    // ours to ship): put the release jars in deps/release and make MCP-named "-dev" copies beside them, as
+    // docs/BUILDING.md says.
+    flatDir {
+        dirs 'deps'
+    }
+}
+
+dependencies {
+    // Plain compile against MCP-named dev jars, never deobfCompile: from a flatDir FG2 would match the SRG-named jar
+    // by file name and compile against that. FG2's compile never bundles them; on the dev run class path they make
+    // runServer a world with maids.
+    compile name: "LittleMaidReengaged-${lmr_version}-dev"
+    compile name: "LMLibrary-${lmlib_version}-dev"
+}
+
+version = mod_version
+group = mod_group
+archivesBaseName = mod_archives_name
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+minecraft {
+    version = "${mc_version}-${forge_version}"
+    mappings = "stable_39"
+    runDir = "eclipse"
+
+    replace '@VERSION@', project.version
+    replace '@MOD_NAME@', mod_name
+    replaceIn 'MaidCompanions.java'
+}
+
+// Headless self-tests live in src/selftest/java and are compiled in only for a test run:
+//
+//     ./gradlew runServer -Pselftest=all
+//
+// Without the property the directory is not a source directory, and the jar excludes the package in case a test
+// build's classes are still in build/classes. FG2's runServer runs from the jar, so build a release LAST.
+def selftest = project.findProperty('selftest')
+if (selftest) {
+    sourceSets.main.java.srcDir 'src/selftest/java'
+} else {
+    jar {
+        exclude 'com/exiledradio/maidcompanions/selftest/**'
+    }
+}
+
+[runServer, runClient].each { task ->
+    task.outputs.upToDateWhen { false }
+    if (selftest) {
+        task.systemProperty 'maidcompanions.selftest', selftest
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mod_id', mod_id
+    inputs.property 'mod_name', mod_name
+    inputs.property 'mod_author', mod_author
+    inputs.property 'mod_description', mod_description
+    inputs.property 'mod_credits', mod_credits
+    inputs.property 'mod_url', mod_url
+    inputs.property 'mc_version', mc_version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        include 'pack.mcmeta'
+        expand 'version': project.version,
+                'mod_id': mod_id,
+                'mod_name': mod_name,
+                'mod_author': mod_author,
+                'mod_description': mod_description,
+                'mod_credits': mod_credits,
+                'mod_url': mod_url,
+                'mc_version': mc_version
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+        exclude 'pack.mcmeta'
+    }
+}
+
+task sourcesJar(type: Jar) {
+    classifier = 'sources'
+    from sourceSets.main.allSource
+    exclude 'com/exiledradio/maidcompanions/selftest/**'
+}
+
+artifacts {
+    archives sourcesJar
+}
+
+// Dev convenience, opt-in and machine-local: `maidCompanionsDeployDir` in ~/.gradle/gradle.properties. Deliberately
+// not the machine-wide `deployDir`, which points at a modpack the user plays.
+def deployDir = project.findProperty('maidCompanionsDeployDir')
+
+task deployToInstance(type: Copy) {
+    onlyIf { deployDir && file(deployDir).isDirectory() }
+    doFirst {
+        if (deployDir && file(deployDir).isDirectory()) {
+            file(deployDir).listFiles()?.each { f ->
+                if (f.name ==~ /^${archivesBaseName}-.*\.jar$/) {
+                    logger.lifecycle("Removing previous build: ${f.name}")
+                    f.delete()
+                }
+            }
+        }
+    }
+    from jar.archivePath
+    into deployDir ?: "$buildDir/deploy"
+    rename { "${archivesBaseName}-${project.version}.jar" }
+}
+deployToInstance.dependsOn reobfJar
+
+// reobfJar rewrites the jar in place, which Gradle cannot see; always run it, and always build LAST.
+reobfJar.outputs.upToDateWhen { false }
+build.finalizedBy deployToInstance

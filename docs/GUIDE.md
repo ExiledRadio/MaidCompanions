@@ -1,0 +1,74 @@
+# Maid Companions guide
+
+For players and pack makers. Every helper works with LittleMaidReengaged FirisPatch 9.3.8. Settings are in `config/maidcompanions.cfg`, or in game under Mod Options (Backport Core's settings screen when Core is installed).
+
+A maid is **following** you when she is contracted to you, not waiting (sitting), and not in freedom mode. A maid in **freedom** mode works on her own around her home spot.
+
+## Follow
+
+Maids following you within 16 blocks (`follow.range`) go with you when you change dimension: Nether portals, End portals (`follow.end`), commands, other mods' teleporters. They arrive next to you with their job, contract and inventory.
+
+They also follow a long jump inside one dimension (more than 48 blocks in one tick: a waystone, `/home`, `/tp`), and your respawn after death.
+
+## Quartermaster
+
+Every 2 seconds, a maid following you within 8 blocks (`quartermaster.range`) checks your hotbar and offhand. A stack at 8 or fewer (`quartermaster.threshold`) gets topped up from a matching stack in her inventory: the same item, damage and NBT.
+
+What she tops up is set by `quartermaster.items`:
+
+| Entry | Means |
+|---|---|
+| `#torch` | any block that gives light |
+| `#arrow` | arrows, including tipped and spectral |
+| `#food` | any food |
+| `#block` | any other placeable block |
+| `#firework` | firework rockets |
+| `minecraft:cobblestone` | one item |
+| `minecraft:wool:14` | one item with one damage value |
+
+She never hands over sugar or cake (her contract), arrows while she is an archer, or light blocks while she is a torch layer.
+
+## Collector (job)
+
+Put a bundle from Tricky Trials Backport, or a hopper, in her hand slot. She becomes a Collector:
+
+- she follows you and picks up every drop she can reach;
+- she takes experience orbs within 10 blocks (`collector.range`); the experience goes to you, or to her own level with `collector.experienceToMaster=false`;
+- she doesn't fight.
+
+Other trigger items: `collector.triggers`, or LittleMaidReengaged's own `Trigger.ItemIds` config with `collector:modid:name`.
+
+## Porter
+
+LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.
+
+- A vanilla chest within 10 blocks comes first: LittleMaidReengaged's own porter handles it.
+- She keeps what LittleMaidReengaged's porter keeps for her job (a lumberjack's saplings, for example) and her sugar and cake.
+- `porter.blacklist` lists blocks she never fills, as `modid:name`.
+- A container that takes nothing is skipped for a minute.
+
+## Field medic
+
+Every 2 seconds, a maid following you within 5 blocks (`medic.range`) does one of these:
+
+1. **Potion**: at 40% health or less (`medic.health`), a potion of Healing or Regeneration. A normal potion works at once and she keeps the bottle; a splash or lingering potion she throws on you.
+2. **Milk**: poison, wither or another harmful effect (more than 3 seconds left): a milk bucket, and she keeps the bucket. Never while you have Bad Omen or another omen, which milk would take away. Off with `medic.milk=false`.
+3. **Food**: at hunger 14 or less (`medic.hunger`), the food that fills you best without waste. Never rotten flesh, spider eyes, raw chicken, poisonous potatoes or pufferfish.
+
+A maid in LittleMaidReengaged's Healer job already feeds and heals you, so a healer only adds the milk.
+
+## Mace (Tricky Trials Backport)
+
+A mace in her hand slot makes her a fencer. Maids don't jump, so 25% of her hits (`mace.smashChance`) smash as if from a 3-block fall (`mace.smashHeight`): 12 extra damage, with the sound, dust and knockback, and Wind Burst if the mace has it. A real fall of more than 1.5 blocks always smashes. The knockback never hits you, other maids or your pets.
+
+Tricky Trials Backport 1.1.2 had this built in. With 1.1.2 installed, this mod lets Tricky Trials keep doing it, so no hit smashes twice. Set Tricky Trials' `mace > littleMaid > enabled` to false, or update Tricky Trials, to use this mod's version. The first time this mod starts, it copies Tricky Trials' smash chance and height into its own config.
+
+## Crossbow (Village & Pillage Backport)
+
+A crossbow in her hand slot makes her an archer. She loads it as she draws and fires it on her next shot.
+
+## For pack makers
+
+- LittleMaidReengaged's config (`config/lmreengaged.cfg`) already lets you add job items without code: `Trigger.ItemIds` (in `02_JOB`) takes entries like `fencer:modid:item`, `archer:modid:item`, `collector:modid:item`. It can only add items, not take them away.
+- `Favorite.Sugar` and `Favorite.Cake` there set what keeps a contract going; the quartermaster and porter never give those away.
+- Every helper here has its own `enabled` switch.
