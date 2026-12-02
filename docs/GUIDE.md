@@ -30,7 +30,7 @@ She never hands over sugar or cake (her contract), arrows while she is an archer
 
 ## Collector (job)
 
-Put a bundle from Tricky Trials Backport, or a hopper, in her hand slot. She becomes a Collector:
+Put a bundle from Tricky Trials Backport (any color), or a hopper, in her hand slot. She becomes a Collector. What the bundle holds stays in it; take the bundle back out of her hand slot and everything is still there.
 
 - she follows you and picks up every drop she can reach;
 - she takes experience orbs within 10 blocks (`collector.range`); the experience goes to you, or to her own level with `collector.experienceToMaster=false`;
