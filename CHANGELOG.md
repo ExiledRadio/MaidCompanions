@@ -1,5 +1,9 @@
 # Changelog
 
+### 1.0.1
+
+- **Collector**: every Tricky Trials bundle works as her trigger, the sixteen dyed ones too, not only the plain one. What a bundle in her hand holds stays in it: she collects into her own inventory, and the bundle comes back out whole.
+
 ### 1.0.0
 
 First release.

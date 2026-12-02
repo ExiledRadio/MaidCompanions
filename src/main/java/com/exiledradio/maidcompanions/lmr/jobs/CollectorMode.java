@@ -27,8 +27,9 @@ import java.util.Map;
  * collector takes everything), and goes for experience orbs within {@code collector.range}: what she collects goes to
  * her master, or to her own levels.
  *
- * <p>She doesn't fight while collecting. Her finds go into her inventory, from where the porter or the quartermaster
- * take them on.
+ * <p>She doesn't fight while collecting. Her finds go into her inventory (never into the bundle), from where the porter
+ * or the quartermaster take them on. The bundle itself is only held: she never opens or empties it, so what it holds
+ * comes back with it when she is given something else to hold.
  */
 public class CollectorMode extends EntityModeBase {
 
@@ -72,7 +73,31 @@ public class CollectorMode extends EntityModeBase {
 
     @Override
     protected boolean isTriggerItem(String mode, ItemStack stack) {
-        return !stack.isEmpty() && MODE.equals(mode) && owner.getModeTrigger().isTriggerable(TRIGGER, stack);
+        if (stack.isEmpty() || !MODE.equals(mode)) {
+            return false;
+        }
+        // Every Tricky Trials bundle counts (plain and the sixteen <color>_bundle ids), by class, so an older config's
+        // trigger list needs no new ids. A maid's own "not a trigger" choice for an item still wins.
+        Class<?> bundle = bundleClass();
+        return bundle != null ? owner.getModeTrigger().isTriggerable(TRIGGER, stack, bundle)
+                : owner.getModeTrigger().isTriggerable(TRIGGER, stack);
+    }
+
+    private static boolean bundleLooked;
+    private static Class<?> bundleClass;
+
+    /** Tricky Trials' {@code ItemBundle}, or null without it. */
+    static Class<?> bundleClass() {
+        if (!bundleLooked) {
+            bundleLooked = true;
+            try {
+                bundleClass = Class.forName("com.exiledradio.trickytrialsbackport.bundle.ItemBundle", false,
+                        CollectorMode.class.getClassLoader());
+            } catch (ClassNotFoundException e) {
+                bundleClass = null;
+            }
+        }
+        return bundleClass;
     }
 
     @Override
