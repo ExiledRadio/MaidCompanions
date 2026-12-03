@@ -24,6 +24,68 @@ final class CollectorSelfTest implements SelfTest {
         return "collector";
     }
 
+    /**
+     * Tricky Trials' dyed bundles count too, and a bundle in her hand keeps what it holds: she collects into her own
+     * inventory, the porter and the quartermaster leave her hand alone, and the bundle comes back out whole.
+     */
+    private void bundles(Check c, EntityPlayerMP master, BlockPos area) {
+        Item red = Registries.item("trickytrialsbackport:red_bundle");
+        if (red == null) {
+            c.ok(true, "Tricky Trials not installed: bundle checks skipped");
+            return;
+        }
+        for (String id : new String[] {"trickytrialsbackport:red_bundle", "trickytrialsbackport:light_blue_bundle", "trickytrialsbackport:black_bundle"}) {
+            EntityLittleMaid m = Kit.maid(c, master, area.getX() + 6.5, 100, area.getZ() + 4.5);
+            Kit.hand(m, new ItemStack(Registries.item(id)), 40);
+            c.eq(CollectorMode.MODE, m.getMaidModeString(), id + " makes her a collector");
+            m.setDead();
+        }
+
+        ItemStack bundle = new ItemStack(red);
+        net.minecraft.nbt.NBTTagList list = new net.minecraft.nbt.NBTTagList();
+        list.appendTag(new ItemStack(Items.SUGAR, 16).writeToNBT(new net.minecraft.nbt.NBTTagCompound()));
+        list.appendTag(new ItemStack(Items.DIAMOND, 3).writeToNBT(new net.minecraft.nbt.NBTTagCompound()));
+        net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+        tag.setTag("BundleContents", list);
+        bundle.setTagCompound(tag);
+        net.minecraft.nbt.NBTTagCompound before = tag.copy();
+
+        master.setPosition(area.getX() + 4.5, 100, area.getZ() + 4.5);
+        EntityLittleMaid maid = Kit.maid(c, master, area.getX() + 8.5, 100, area.getZ() + 8.5);
+        Kit.hand(maid, bundle, 40);
+        c.eq(CollectorMode.MODE, maid.getMaidModeString(), "a red bundle holding sugar and diamonds makes her a collector");
+        EntityItem drop = new EntityItem(c.world, area.getX() + 11.5, 100.2, area.getZ() + 10.5, new ItemStack(Items.SUGAR, 5));
+        drop.setDefaultPickupDelay();
+        c.world.spawnEntity(drop);
+        for (int t = 0; t < 400 && !drop.isDead; t++) {
+            maid.onUpdate();
+            drop.onUpdate();
+        }
+        Kit.log("collector bundle: maid at {} mode {}, drop at {} dead {}, sugar {}", maid.getPosition(), maid.getMaidModeString(),
+                drop.getPosition(), drop.isDead, Kit.count(maid, Items.SUGAR));
+        c.ok(drop.isDead, "she picks up the sugar on the ground");
+        int hand = net.blacklab.lmr.inventory.InventoryLittleMaid.handInventoryOffset;
+        ItemStack held = maid.maidInventory.getStackInSlot(hand);
+        c.ok(held.getItem() == red && before.equals(held.getTagCompound()),
+                "it goes to her inventory, not the bundle; the bundle still holds 16 sugar and 3 diamonds (" + held.getTagCompound() + ")");
+
+        // A full collector on her own: the porter empties her inventory, never her hand.
+        BlockPos box = area.add(14, 0, 14);
+        c.world.setBlockState(box, Blocks.PURPLE_SHULKER_BOX.getDefaultState());
+        com.exiledradio.maidcompanions.lmr.jobs.StorageDepositAI.deposit(maid, box);
+        held = maid.maidInventory.getStackInSlot(hand);
+        c.ok(held.getItem() == red && before.equals(held.getTagCompound()), "the porter leaves the bundle and its contents in her hand");
+        c.world.setBlockToAir(box);
+
+        // Taking it back, as her inventory screen does: the hand slot's stack, whole.
+        // (LittleMaidReengaged's own removeStackFromSlot throws for her hand slots; the screen's slot reads and clears it.)
+        ItemStack taken = maid.maidInventory.getStackInSlot(hand);
+        maid.maidInventory.setInventorySlotContents(hand, ItemStack.EMPTY);
+        maid.maidInventory.markDirty();
+        c.ok(taken.getItem() == red && before.equals(taken.getTagCompound()), "taken out of her hand, the bundle still holds everything");
+        maid.setDead();
+    }
+
     @Override
     public void run(Check c) throws Exception {
         BlockPos area = c.area();
@@ -70,6 +132,7 @@ final class CollectorSelfTest implements SelfTest {
             c.ok(touching.isDead, "an orb touching her is taken");
             c.eq(before2 + 5, master.experienceTotal, "and its experience goes to her master, not her fake player");
             maid.setDead();
+            bundles(c, master, area);
             c.ok(Items.DIAMOND != null, "done");
         } finally {
             Kit.remove(c, master);
