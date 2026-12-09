@@ -55,6 +55,7 @@ public final class SelfTestRunner {
                 new HarpoonerSelfTest(),
                 new GuardSelfTest(),
                 new PatrolSelfTest(),
+                new MinerSelfTest(),
         };
     }
 

@@ -26,6 +26,9 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.sorter.enabled) {
             manager.register(SorterMode.class);
         }
+        if (ModConfig.miner.enabled) {
+            manager.register(MinerMode.class);
+        }
         // Optional mods: a job whose mod is missing is not registered, so no item picks it.
         if (ModConfig.beekeeper.enabled && com.exiledradio.maidcompanions.compat.BuzzyBees.ready()) {
             manager.register(BeekeeperMode.class);

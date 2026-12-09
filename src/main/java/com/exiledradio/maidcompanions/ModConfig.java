@@ -74,6 +74,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.patrol")
     public static final Patrol patrol = new Patrol();
 
+    @Config.Comment("Miner maids: a pickaxe in her hand makes her mine the rest of each ore vein you break into.")
+    @Config.LangKey("config.maidcompanions.miner")
+    public static final Miner miner = new Miner();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -382,6 +386,32 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.patrol.radius")
         @Config.RangeInt(min = 3, max = 24)
         public int radius = 12;
+    }
+
+    public static final class Miner {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Miner job.")
+        @Config.LangKey("config.maidcompanions.miner.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a miner when in her hand, besides every pickaxe. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as miner:modid:name."})
+        @Config.LangKey("config.maidcompanions.miner.triggers")
+        public String[] triggers = {};
+
+        @Config.Comment("Blocks she treats as ore besides the ore dictionary's ore* entries. Block ids, modid:name.")
+        @Config.LangKey("config.maidcompanions.miner.ores")
+        public String[] ores = {};
+
+        @Config.Comment("The most blocks of one vein she mines after you break into it.")
+        @Config.LangKey("config.maidcompanions.miner.maxVein")
+        @Config.RangeInt(min = 1, max = 128)
+        public int maxVein = 32;
+
+        @Config.Comment("She lights dark spots underground with torches from her inventory.")
+        @Config.LangKey("config.maidcompanions.miner.torches")
+        public boolean torches = true;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

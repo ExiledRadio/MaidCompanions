@@ -106,6 +106,12 @@ Put a banner in her offhand while she has a fighting job, and set her to freedom
 
 Without freedom mode, or without a fighting job, a banner does nothing. A shield and a banner share the offhand, so she either guards or patrols.
 
+## Miner (job)
+
+Put a pickaxe in her hand slot, any tier. She becomes a Miner, your mining buddy. While she follows you, break into an ore and she mines the rest of that vein: every block of the same ore touching it, within 16 blocks, up to 32 blocks (`miner.maxVein`). Ores are the ore dictionary's `ore*` entries (modded and Caves & Cliffs deepslate ores included) plus any you list in `miner.ores`.
+
+She breaks each block as you would, so claims can refuse it, Fortune and Silk Touch apply, and her pickaxe wears. She takes what drops. She skips ore her pickaxe can't harvest (diamond with a stone pickaxe), and she stops with one use left on it and tells you. Underground, give her torches and she places one wherever it's dark (`miner.torches`). She never breaks anything but the ore.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

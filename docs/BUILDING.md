@@ -25,7 +25,7 @@ The build compiles against the dev jars with plain `compile` (never `deobfCompil
 ./gradlew runServer -Pselftest=all
 ```
 
-Suites: `weapons`, `follow`, `quartermaster`, `collector`, `porter`, `medic`, `harvester`, `rancher`, `beekeeper`, `archaeologist`, `sorter`, `lancer`, `harpooner`, `guard`, `patrol`. The server stops itself and writes `eclipse/selftest-report.txt`. Mace and crossbow parts are skipped without Tricky Trials or Village & Pillage.
+Suites: `weapons`, `follow`, `quartermaster`, `collector`, `porter`, `medic`, `harvester`, `rancher`, `beekeeper`, `archaeologist`, `sorter`, `lancer`, `harpooner`, `guard`, `patrol`, `miner`. The server stops itself and writes `eclipse/selftest-report.txt`. Mace and crossbow parts are skipped without Tricky Trials or Village & Pillage.
 
 The dev run dir needs `spawn-animals=true` in `eclipse/server.properties`: maids are animals, and vanilla deletes every animal on its first move when animal spawning is off.
 
