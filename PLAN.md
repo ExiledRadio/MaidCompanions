@@ -4,9 +4,9 @@ A standalone 1.12.2 add-on for LittleMaidReengaged (FirisPatch) that makes maids
 
 Written 2026-11-30.
 
-## Status (2026-11-30)
+## Status (2026-12-09)
 
-**Phase 1 (1.0.0) is built and tested; nothing is pushed or released.**
+**Phase 1 is committed locally as 1.0.0 and 1.0.1 (every bundle makes a Collector). Nothing is pushed or released. Phase 2, the new professions, is planned in section 7 and is next.**
 
 - In the add-on: the mace and crossbow (moved), follow through portals and teleports, Quartermaster, the Collector job, Porter to any storage, and Field medic.
 - Hooks used: LittleMaidReengaged's plugin API, Forge events, and reflection for the triggers. No mixins.
@@ -341,10 +341,11 @@ No other repo (Core, UA, Buzzy Bees, Nether Update, C&C, Wild Update, T&T, Game 
 | 0 | — | Ask the friend: which maid mod and build, which modpack mods, which helpers matter most. User approves the name, license and repo. | answers in hand |
 | **1: MVP** | 1.0.0 | Skeleton (Gradle, dev jars of LMR, config, lang, selftest, rig). **Moved:** the mace fencer (with `MaceApi` in TT and a fallback without it) and the crossbow archer, including the overlap guard and the TT config import. **New:** follow through portals, Quartermaster, Collector, Porter to any storage, Field medic. Guide v1. | selftest all green on the dev server; release jar boots on the dedicated rig with LMR only, with LMR + TT 1.1.2 (guard stands down), and with neither; a play-test in the client |
 | 1b | TT 1.1.2/1.1.3, V&P next | Remove the maid code from TT and V&P, add `MaceApi` to TT, update changelogs/descriptions, update Core notices if the user wants | both mods' selftests green; a world with maces/crossbow maids loads fine |
-| 2: combat | 1.1.0 | Shield bearer, Bodyguard stance, Spear lancer, Trident thrower, Wind charges, Potion combat, Totem guardian, Raid defender, Mace pickup | per-job selftests |
-| 3: farm and home | 1.2.0 | Harvest everything, Beekeeper, Modern cooking, Composter, Rancher, Light keeper, Restock from chests, Sorting maid | — |
-| 4: progression and pack tools | 1.3.0 | Job skills from levels, training sugars, Bond, **data-driven jobs JSON**, **CraftTweaker**, public API/events, guide v2 | a pack example folder in `docs/examples` |
-| 5: exploration and big jobs | 1.4.0+ | Rides along, Elytra follow, Locator bar dots, Patrol, Alarm, Mining buddy, Archaeologist, Merchant, Repair, Backpack maid; a Touhou Little Maid adapter if the friend needs it | — |
+| **2: professions** | 1.1.0 | The user's list (2026-12-09), detailed in section 7: Harvester, Rancher, Beekeeper, Archaeologist, Sorter, Lancer, Harpooner, Guard, Patrol, Miner, Merchant | one selftest suite per job, all green on the dev server and on the rig with and without each optional mod |
+| 3: combat extras | 1.2.0 | Shield bearer (unless Guard takes it), Wind charges, Potion combat, Totem guardian, Raid defender, Mace pickup | per-job selftests |
+| 4: home extras | 1.2.x | Modern cooking, Composter, Light keeper, Restock from chests | — |
+| 5: progression and pack tools | 1.3.0 | Job skills from levels, training sugars, Bond, **data-driven jobs JSON**, **CraftTweaker**, public API/events, guide v2 | a pack example folder in `docs/examples` |
+| 6: exploration | 1.4.0+ | Rides along, Elytra follow, Locator bar dots, Alarm, Repair, Backpack maid; a Touhou Little Maid adapter if the friend needs it | — |
 
 ---
 
@@ -356,3 +357,75 @@ No other repo (Core, UA, Buzzy Bees, Nether Update, C&C, Wild Update, T&T, Game 
 4. **TT removal timing:** in the 1.1.2 test jar in place, or in 1.1.3?
 5. **Family listing:** in Core's update notices and settings screen list, or kept separate?
 6. **For the friend:** which maid mod and version, and the top 3 helpers they want first. The MVP five above are my pick.
+
+---
+
+## 7. Phase 2: professions (1.1.0)
+
+The user's list, 2026-12-09. Eleven new jobs, built one at a time, each in its own commit with its own selftest suite.
+
+### Rules every profession follows
+
+- **A job is an `EntityModeBase`** in `lmr/jobs/`, registered by `CompanionsPlugin.registerLittleMaidMode` behind its own `ModConfig.<job>.enabled` switch (`@RequiresMcRestart`).
+  - `init()` registers the trigger selector (`"<Job>:Trigger"`) with `ModeTriggerRegisterHelper.register`, filled from the job's `triggers` config list, so LMR's own `Trigger.ItemIds` can add more.
+  - `addEntityMode` calls `owner.addMaidMode(MODE, {defaultMove, defaultTargeting})` and adds the job's own goals. That is the only safe moment to add goals (`feedback_ai_task_list_concurrent_modification`).
+  - `changeMode`/`setMode`/`getNextEquipItem`/`isTriggerItem` follow the Collector's pattern. Priorities 6520-6620, never "xx00".
+  - Job state saves through `write/readEntityToNBT` under `maidcompanions:<job>`.
+- **Optional mod absent: the job is not registered at all.** The plugin checks `Loader.isModLoaded(<modid>)` and, for safety, that the mod's class is present (`Class.forName(name, false, loader)`). No trigger, no mode string, nothing in her GUI. A maid saved in that mode falls back to LMR's default job when the world loads (Phase 1 checked this).
+- **The optional mods' code is reached only by reflection or registry name**, cached once per class, as `MaidMace` reaches Wind Burst. No compile dependency on any backport. One `compat/<Mod>Reflect` class per mod, and a failed lookup logs one warning and disables just that job.
+- **She works through her avatar** (`maidAvatar`, an `EntityPlayerMP`): item use, block breaks and right-clicks go through it. Claim and protection mods then see a fake player and can refuse, and other mods' item hooks run.
+- **Searching:**
+  - Jobs on blocks at her feet (crops, berries) use LMR's own block search (`isSearchBlock`/`checkBlock`/`executeBlock`, run by `EntityAILMFindBlock`). It scans about 9 blocks around her, at her level and one up and down.
+  - Jobs on blocks that are often higher or farther (hives, suspicious sand, chests) run their own goal on **mutex 0**, steering the navigator themselves (`EntityAILMFindBlock` starves mutex-3 goals), with scans capped per tick (one column slice every few ticks, not a full cube).
+- **Where she works:** in freedom mode, around her home position, like LMR's Farmer. While following, the non-combat jobs only work within 8 blocks of her master and give up when the master moves on.
+- **Output:** what she gathers goes into her inventory. Phase 1's porter empties a full inventory into any container. The quartermaster keeps working.
+- **Lang and config:** every job gets config keys and lang lines for all 19 languages through `tools/lang`.
+- **Selftest:** one suite per job in `src/selftest`, registered in `SelfTestRunner`. Each suite checks that the trigger makes the job, that the job does its work in a built test area, and, for optional jobs, that it is not registered when its mod is missing (the "LMR only" rig run).
+
+### The professions
+
+| # | Job (mode) | Trigger (hand slot) | What she does | Needs; without it | LMR hooks |
+|---|---|---|---|---|---|
+| 1 | **Harvester** (an upgrade to LMR's Farmer, not a new job) | a hoe, as for any Farmer | Harvests what Farmer can't: ripe cocoa (replanted on its log with one of its beans), nether wart at age 3 (replanted), melons and pumpkins a stem points at (the stem stays; placed ones are left), and picked plants, right-clicked as a player does: V&P's (or Future MC's) sweet berry bush and C&C's glow berry vines, plus any block on `harvester.pickBlocks`. | vanilla; the picked plants only exist with V&P, Future MC or C&C and are looked up by registry name | `FarmerHarvest`, a goal added to every maid in `CompanionHooks` that only runs in "Farmer" mode |
+| 2 | **Rancher** | a lead (`minecraft:lead`) | Breeds the animals around her: for each type, if fewer than `rancher.cap` adults (default 10) are within 16 blocks and two are ready, she feeds both from her inventory (`EntityAnimal.isBreedingItem`, `setInLove(avatar)`). She also feeds babies to grow them. Never breeds tamed pets, maids or villagers. Modded animals that use `isBreedingItem` work too. | vanilla | own goal (mutex 0) |
+| 3 | **Beekeeper** | a glass bottle (`minecraft:glass_bottle`; the Pharmacist's trigger is a water bottle) | Walks to full hives and nests (`BlockBeehive.honeyLevel == 5`) within 16 blocks and fills a bottle. With shears in her inventory and no bottles, she shears for 3 honeycombs (`BlockBeehive.dropHoneycomb`) instead. Then she resets the hive with `takeHoney`. By default only hives with a campfire below (`TileEntityBeehive.isSedated`), as for a player; `beekeeper.needsCampfire=false` lets her calm them anyway. | **Buzzy Bees Backport**; not registered without it | own goal (mutex 0), reflection on `BlockBeehive`/`TileEntityBeehive` |
+| 4 | **Archaeologist** | a brush (`trailsandtalesbackport:brush`, by `ItemBrush` class) | Finds suspicious sand and gravel within 12 blocks (8 up and down), stands next to it, faces it, and brushes: `TileSuspicious.brush(time, avatar, face)` every 10 ticks, as the brush item does, with its sound. The loot drops and she collects it. The brush takes durability. | **Trails & Tales Backport**; not registered without it | own goal (mutex 0), reflection on `TileSuspicious` |
+| 5 | **Sorter** | a chest (`minecraft:chest`, and TT's copper chest item) | The copper golem's job (TT's `CopperGolemTransport`), from **an input container you show her**: sneak-right-click a container while holding a chest, and your nearest Sorter maid within 16 blocks takes it as her input (the chest isn't placed; she says so on the action bar). She takes up to 16 of the first stack, walks to the nearest chest or trapped chest within 32 blocks (8 up and down) that is empty or already holds that item, and puts it in. She stands at each chest about 3 s with its lid open, remembers 10 chests she tried, and rests 7 s when nothing fits. She never takes from output chests. The input is saved on her. | vanilla | own goal (mutex 0), `PlayerInteractEvent.RightClickBlock`; `IItemHandler` for modded inputs |
+| 6 | **Lancer** | a spear (any TT `ItemSpear`, all tiers) | A melee fighter. On a target 4+ blocks away she charges: a short speed boost, then TT's charge hit (`SpearAttacks.startCharge`, `stab`). Up close she jabs (`SpearAttacks.jab`). Same friendly-fire rules as the mace (never the master, other maids or pets). | **Tricky Trials Backport** with spears; not registered without it | `aiAttack` on, own charge goal, reflection on `SpearAttacks` |
+| 7 | **Harpooner** | a trident (`updateaquaticbackport:trident`, by `ItemTrident` class) | Ranged: at 5-20 blocks she throws it (a UA `EntityTrident` thrown by her avatar, 8 damage, with its enchantments). With Loyalty it returns; without, she walks to pick it up before throwing again, and melees with it meanwhile. Riptide tridents are only used in water or rain. | **Update Aquatic Backport**; not registered without it | own ranged goal, reflection on the `EntityTrident` constructor |
+| 8 | **Guard** (a stance, not a job) | **a shield in her offhand**, on any fighting job (Fencer, Bloodsucker, Archer, Lancer, Harpooner, mace) | A bodyguard: she raises the shield against hits from the front (cancels them, the shield takes durability), attacks whatever hurts her master or is hit by her master, never strays more than 8 blocks from them, and comes back when the fight ends. | vanilla | Forge events (`LivingAttackEvent`, `LivingHurtEvent`) + a goal added to every maid that only runs with the stance |
+| 9 | **Patrol** (a stance, not a job) | **a banner in her offhand**, on any fighting job, in freedom mode | She walks a loop of points around her home (radius `patrol.radius`, default 12, inside her home distance), pausing at each, and fights hostiles she meets, then returns to the loop. Paths are short hops so pathfinding stays cheap (`feedback_follow_range_is_pathfinding_cost`). | vanilla | a goal added to every maid that only runs with the stance |
+| 10 | **Miner** ("mining buddy") | a pickaxe (`ItemPickaxe` class) | While following, when her master breaks an ore (ore dictionary `ore*`, plus `miner.ores`), she mines the rest of that vein: connected blocks of the same ore within 16 blocks of it, at most `miner.maxVein` (default 32), if her pickaxe's harvest level allows. Each break goes through her avatar (claims can refuse) and wears the pickaxe; she stops before it breaks. She lights dark spots (light < 8) on her way with torches from her inventory. She never touches stone or builds. | vanilla; C&C deepslate ores count via the ore dictionary | `BlockEvent.BreakEvent` from the master + own goal |
+| 11 | **Merchant** ("sells her surplus") | emeralds (`minecraft:emerald`) | Finds villagers within 16 blocks and sells them what she carries: for each offer that buys an item she has (and pays emeralds), she trades through the villager's `MerchantRecipeList` with no GUI (`getRecipes(avatar)`, `useRecipe`), as a player would, so the villager's stock and restock rules apply (V&P's too). She never sells her sugar, cake, her trigger, or what her job needs (her weapon, arrows, seeds a Farmer plants). The emeralds go into her inventory and on to the porter. | vanilla; V&P villagers work the same | own goal (mutex 0) |
+
+### Build order
+
+Simple block jobs first, so the shared search/walk/act code is settled before the combat jobs; the jobs that wait on the user's answers go last.
+
+1. Harvester (shared block-job helper, berries by class name)
+2. Rancher
+3. Beekeeper (first reflection-only optional job)
+4. Archaeologist
+5. Sorter
+6. Lancer
+7. Harpooner
+8. Guard
+9. Patrol
+10. Miner
+11. Merchant
+
+Each is one commit: job class, config, lang (19 languages), selftest suite, a changelog line under 1.1.0, and `docs/GUIDE.md`. The rig runs each suite with LMR only and with the optional mod installed before the commit.
+
+### Decisions made (2026-12-09)
+
+The user chose:
+- Harvester: an upgrade to LMR's Farmer.
+- Sorter: the input is the container you show her; the trigger is a chest.
+- Guard: a shield stance.
+- Patrol: a banner stance that circles her home.
+- Miner: a mining buddy.
+- Merchant: sells her surplus.
+
+### Lang
+
+Each commit adds the English config names. The 18 translations are written for the same commit through `tools/lang` (`todo`, then `build` must pass).
