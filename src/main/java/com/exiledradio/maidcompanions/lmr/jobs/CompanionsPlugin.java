@@ -36,5 +36,8 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.lancer.enabled && com.exiledradio.maidcompanions.compat.TrickyTrials.spearsReady()) {
             manager.register(LancerMode.class);
         }
+        if (ModConfig.harpooner.enabled && com.exiledradio.maidcompanions.compat.UpdateAquatic.tridentsReady()) {
+            manager.register(HarpoonerMode.class);
+        }
     }
 }

@@ -52,6 +52,7 @@ public final class SelfTestRunner {
                 new ArchaeologistSelfTest(),
                 new SorterSelfTest(),
                 new LancerSelfTest(),
+                new HarpoonerSelfTest(),
         };
     }
 

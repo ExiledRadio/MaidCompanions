@@ -88,6 +88,12 @@ Put a spear in her hand slot, any tier. She becomes a Lancer and picks her targe
 
 Without Tricky Trials Backport the job doesn't exist.
 
+## Harpooner (job, Update Aquatic Backport)
+
+Put a trident in her hand slot. She becomes a Harpooner and picks her targets as a Fencer does. She throws at targets 4 to 16 blocks away (`harpooner.range`) that she can see, about every 2 seconds, as a drowned does. She keeps her own trident. Each throw is a copy of it, carrying its enchantments (Impaling, Channeling) but not Loyalty or Riptide, and wears hers by one. The thrown copy can't be picked up and disappears where it lands. Closer than 4 blocks she fights with ordinary melee.
+
+Without Update Aquatic Backport the job doesn't exist.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

@@ -62,6 +62,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.lancer")
     public static final Lancer lancer = new Lancer();
 
+    @Config.Comment("Harpooner maids (Update Aquatic Backport): a trident in her hand makes her throw it at targets from range.")
+    @Config.LangKey("config.maidcompanions.harpooner")
+    public static final Harpooner harpooner = new Harpooner();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -329,6 +333,24 @@ public final class ModConfig {
                 "LittleMaidReengaged's own Trigger.ItemIds config can add more as lancer:modid:name."})
         @Config.LangKey("config.maidcompanions.lancer.triggers")
         public String[] triggers = {};
+    }
+
+    public static final class Harpooner {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Harpooner job. Does nothing without Update Aquatic Backport.")
+        @Config.LangKey("config.maidcompanions.harpooner.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a harpooner when in her hand, besides the trident. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as harpooner:modid:name."})
+        @Config.LangKey("config.maidcompanions.harpooner.triggers")
+        public String[] triggers = {};
+
+        @Config.Comment("How far she throws, in blocks. Closer than 4 blocks she fights in melee.")
+        @Config.LangKey("config.maidcompanions.harpooner.range")
+        @Config.RangeInt(min = 6, max = 32)
+        public int range = 16;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)
