@@ -112,6 +112,12 @@ Put a pickaxe in her hand slot, any tier. She becomes a Miner, your mining buddy
 
 She breaks each block as you would, so claims can refuse it, Fortune and Silk Touch apply, and her pickaxe wears. She takes what drops. She skips ore her pickaxe can't harvest (diamond with a stone pickaxe), and she stops with one use left on it and tells you. Underground, give her torches and she places one wherever it's dark (`miner.torches`). She never breaks anything but the ore.
 
+## Merchant (job)
+
+Put emeralds in her hand slot. She becomes a Merchant and sells what she carries to villagers within 16 blocks (near you while she follows you, near her home in freedom mode). She takes any offer that buys an item she has for emeralds, one trade a second, the same trade you would make. The villager's limits apply: uses run out, it restocks, and it gains experience (Village & Pillage villagers too). She keeps the emeralds.
+
+She never sells her sugar or cake, anything in her hands or armor, or the items you list in `merchant.keep`. She doesn't pick up drops while she is a Merchant.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

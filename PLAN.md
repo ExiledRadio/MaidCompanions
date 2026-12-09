@@ -6,9 +6,15 @@ Written 2026-11-30.
 
 ## Status (2026-12-09)
 
-**Phase 1 is committed locally as 1.0.0 and 1.0.1 (every bundle makes a Collector). Nothing is pushed or released. Phase 2, the new professions, is planned in section 7 and is next.**
+**Phase 1 is committed locally as 1.0.0 and 1.0.1 (every bundle makes a Collector). Phase 2, all 11 professions (section 7), is built and committed locally, one commit each, toward 1.1.0; the version number is not bumped yet. Nothing is pushed or released.**
 
-- **Phase 2 progress:** Harvester, Rancher and Beekeeper are done and committed. Archaeologist is next (section 7).
+- **Phase 2 done (2026-12-09):** Harvester, Rancher, Beekeeper, Archaeologist, Sorter, Lancer, Harpooner, Guard, Patrol, Miner, Merchant. Self-tests: dev all suites 128/0; latest rig all suites 176/1, the one failure being the known UA Collector issue below. Not play-tested in a client yet.
+- **Phase 2 findings:**
+  - Her avatar has no network connection, so `PlayerInteractionManager.tryHarvestBlock` NPEs in Forge's break hook. The Miner runs vanilla's harvest steps itself.
+  - LMR's maid update marks every arrow near her as pickable and has her avatar touch it. The Harpooner's thrown trident copies are therefore tagged and removed as they land.
+  - Editing the list `EntityVillager.getRecipes` returned didn't reach the villager in the dev selftest, so the Merchant test sets its `buyingList` directly. The Merchant itself trades on whatever `getRecipes` returns, as the vanilla trade screen does.
+  - In selftests a maid's AI can run more often than she moves, so give-ups must count lack of progress, not time (Patrol).
+  - Tricky Trials 1.3.1 logs a NoSuchFieldException (`LoomPatterns.arrangeLoom`, field `ORDER`) against V&P 2.9.2's loom at startup. It's not ours; worth telling the TT side.
 - **Second rig, from 2026-12-09:** `G:/VBPTest/maidcompanions-latest` (port 25974) runs the current family set: Core 1.8.1, Buzzy Bees 1.4.2, C&C 1.4.4, T&T 1.2.1, TT 1.3.1, UA 1.5.1 and V&P 2.9.2, plus LMR and Fluidlogged API. The old rig keeps Core 1.5.1, TT 1.1.2 and V&P 2.8.1.
 - **Found on the new rig (Phase 1, not yet fixed):**
   - **Update Aquatic 1.5.1 breaks the Collector:** she never walks to drops. Bisected to UA alone (Core alone passes). The block jobs, which walk through our own goals, are fine with UA. Suspect LMR's own item-collect path; not investigated yet.

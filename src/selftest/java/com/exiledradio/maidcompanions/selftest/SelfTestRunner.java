@@ -56,6 +56,7 @@ public final class SelfTestRunner {
                 new GuardSelfTest(),
                 new PatrolSelfTest(),
                 new MinerSelfTest(),
+                new MerchantSelfTest(),
         };
     }
 

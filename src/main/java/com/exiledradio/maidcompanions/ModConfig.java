@@ -78,6 +78,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.miner")
     public static final Miner miner = new Miner();
 
+    @Config.Comment("Merchant maids: emeralds in her hand make her sell what she carries to villagers nearby.")
+    @Config.LangKey("config.maidcompanions.merchant")
+    public static final Merchant merchant = new Merchant();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -412,6 +416,23 @@ public final class ModConfig {
         @Config.Comment("She lights dark spots underground with torches from her inventory.")
         @Config.LangKey("config.maidcompanions.miner.torches")
         public boolean torches = true;
+    }
+
+    public static final class Merchant {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Merchant job.")
+        @Config.LangKey("config.maidcompanions.merchant.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a merchant when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as merchant:modid:name."})
+        @Config.LangKey("config.maidcompanions.merchant.triggers")
+        public String[] triggers = {"minecraft:emerald"};
+
+        @Config.Comment("Items she never sells, besides her sugar and cake and what is in her hands or armor. Item ids, modid:name.")
+        @Config.LangKey("config.maidcompanions.merchant.keep")
+        public String[] keep = {};
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)
