@@ -153,6 +153,36 @@ public abstract class BlockWorkAI extends EntityAIBase {
         return target != null && target.distanceSq(end.x, end.y, end.z) <= 9.0;
     }
 
+    /**
+     * Positions worth a look, for jobs on tile entities (hives, chests): far fewer than every block in range. Null
+     * looks at every block in the box around her.
+     */
+    @Nullable
+    protected Iterable<BlockPos> candidates() {
+        return null;
+    }
+
+    /** Tile entities within {@code radius()} across and {@code down()}/{@code up()} of her, in loaded chunks. */
+    protected java.util.List<BlockPos> tilesAround() {
+        java.util.List<BlockPos> out = new java.util.ArrayList<BlockPos>();
+        BlockPos at = maid.getPosition();
+        int r = radius();
+        for (int cx = (at.getX() - r) >> 4; cx <= (at.getX() + r) >> 4; cx++) {
+            for (int cz = (at.getZ() - r) >> 4; cz <= (at.getZ() + r) >> 4; cz++) {
+                if (!maid.world.isBlockLoaded(new BlockPos(cx << 4, 64, cz << 4))) {
+                    continue;
+                }
+                for (BlockPos p : maid.world.getChunk(cx, cz).getTileEntityMap().keySet()) {
+                    int dy = p.getY() - at.getY();
+                    if (Math.abs(p.getX() - at.getX()) <= r && Math.abs(p.getZ() - at.getZ()) <= r && dy >= -down() && dy <= up()) {
+                        out.add(p);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** The nearest wanted block in her work area, or null. */
     @Nullable
     public BlockPos find() {
@@ -167,6 +197,17 @@ public abstract class BlockWorkAI extends EntityAIBase {
         int r = radius();
         double best = Double.MAX_VALUE;
         BlockPos found = null;
+        Iterable<BlockPos> some = candidates();
+        if (some != null) {
+            for (BlockPos c : some) {
+                double d = c.distanceSq(at);
+                if (d < best && !skipped.containsKey(c) && wanted(world, c, world.getBlockState(c)) && Work.allowed(maid, c)) {
+                    best = d;
+                    found = c.toImmutable();
+                }
+            }
+            return found;
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {

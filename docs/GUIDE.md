@@ -59,6 +59,17 @@ Put a lead in her hand slot (`rancher.triggers`). She becomes a Rancher and look
 - She never feeds tamed pets or other maids.
 - The porter leaves the feed in her inventory.
 
+## Beekeeper (job, Buzzy Bees Backport)
+
+Put a glass bottle in her hand slot (`beekeeper.triggers`). She becomes a Beekeeper and looks for full beehives and bee nests within 16 blocks (`beekeeper.range`), up to 8 blocks above her:
+
+- She fills a glass bottle from her inventory with honey. The bottle in her hand is only used when she holds two or more, so she stays a beekeeper.
+- With no spare bottles, she shears 3 honeycombs off with shears from her inventory, and the shears wear.
+- Like a player, she only takes honey from a hive with a lit campfire up to 5 blocks below it. With `beekeeper.needsCampfire=false` she takes it from any full hive; the bees come out but never turn on anyone.
+- The porter leaves her bottles and shears.
+
+Without Buzzy Bees Backport the job doesn't exist, and a glass bottle picks no job.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

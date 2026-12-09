@@ -1,20 +1,14 @@
 package com.exiledradio.maidcompanions.lmr.jobs;
 
 import com.exiledradio.maidcompanions.ModConfig;
-import com.exiledradio.maidcompanions.Registries;
 import com.exiledradio.maidcompanions.lmr.Maids;
 
 import net.blacklab.lmr.entity.littlemaid.EntityLittleMaid;
-import net.blacklab.lmr.entity.littlemaid.mode.EntityModeBase;
-import net.blacklab.lmr.entity.littlemaid.trigger.ModeTrigger;
-import net.blacklab.lmr.entity.littlemaid.trigger.ModeTriggerRegisterHelper;
-import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
@@ -34,25 +28,17 @@ import javax.annotation.Nullable;
  * grown animals of that kind near her; she also feeds the young to grow them faster. Tamed pets and maids are never
  * fed.
  */
-public class RancherMode extends EntityModeBase {
+public class RancherMode extends TriggerJob {
 
     public static final String MODE = "Rancher";
-    public static final String TRIGGER = "Rancher:Trigger";
 
     public RancherMode(EntityLittleMaid maid) {
-        super(maid);
+        super(maid, MODE);
     }
 
     @Override
-    public void init() {
-        Map<Item, ModeTrigger.Status> defaults = new HashMap<Item, ModeTrigger.Status>();
-        for (String id : ModConfig.rancher.triggers) {
-            Item item = Registries.item(id);
-            if (item != null) {
-                defaults.put(item, ModeTrigger.Status.TRIGGER);
-            }
-        }
-        ModeTriggerRegisterHelper.register(MODE, TRIGGER, defaults);
+    protected String[] triggerIds() {
+        return ModConfig.rancher.triggers;
     }
 
     @Override
@@ -61,48 +47,8 @@ public class RancherMode extends EntityModeBase {
     }
 
     @Override
-    public void addEntityMode(EntityAITasks defaultMove, EntityAITasks defaultTargeting) {
-        owner.addMaidMode(MODE, new EntityAITasks[] {defaultMove, defaultTargeting});
+    protected void addGoals(EntityAITasks defaultMove, EntityAITasks defaultTargeting) {
         defaultMove.addTask(27, new Feed(owner));
-    }
-
-    @Override
-    protected boolean isTriggerItem(String mode, ItemStack stack) {
-        return !stack.isEmpty() && MODE.equals(mode) && owner.getModeTrigger().isTriggerable(TRIGGER, stack);
-    }
-
-    @Override
-    public boolean changeMode(EntityPlayer player) {
-        if (isTriggerItem(MODE, owner.getHandSlotForModeChange())) {
-            owner.setMaidMode(MODE);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean setMode(String mode) {
-        if (MODE.equals(mode)) {
-            owner.setBloodsuck(false);
-            owner.aiAttack.setEnable(false);
-            owner.aiShooting.setEnable(false);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public int getNextEquipItem(String mode) {
-        if (MODE.equals(mode) && isTriggerItem(mode, owner.getHandSlotForModeChange())) {
-            return InventoryLittleMaid.handInventoryOffset;
-        }
-        return -1;
-    }
-
-    /** She picks up what animals eat, and anything a pen drops. */
-    @Override
-    public boolean checkItemStack(ItemStack stack) {
-        return !owner.isMaidWait();
     }
 
     /** Her feed stays with her: the porter leaves food any animal near her would breed on. */

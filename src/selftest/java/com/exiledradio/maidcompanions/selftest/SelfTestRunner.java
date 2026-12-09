@@ -48,6 +48,7 @@ public final class SelfTestRunner {
                 new MedicSelfTest(),
                 new HarvesterSelfTest(),
                 new RancherSelfTest(),
+                new BeekeeperSelfTest(),
         };
     }
 

@@ -46,6 +46,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.rancher")
     public static final Rancher rancher = new Rancher();
 
+    @Config.Comment("Beekeeper maids (Buzzy Bees Backport): a glass bottle in her hand makes her take honey from full hives.")
+    @Config.LangKey("config.maidcompanions.beekeeper")
+    public static final Beekeeper beekeeper = new Beekeeper();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -239,6 +243,29 @@ public final class ModConfig {
 
         @Config.Comment("How far around her she looks for animals, in blocks.")
         @Config.LangKey("config.maidcompanions.rancher.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 16;
+    }
+
+    public static final class Beekeeper {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Beekeeper job. Does nothing without Buzzy Bees Backport.")
+        @Config.LangKey("config.maidcompanions.beekeeper.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a beekeeper when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as beekeeper:modid:name."})
+        @Config.LangKey("config.maidcompanions.beekeeper.triggers")
+        public String[] triggers = {"minecraft:glass_bottle"};
+
+        @Config.Comment({"She only takes honey from hives with a campfire below, as a player should.",
+                "Off, she takes it from any full hive; the bees come out but never turn on anyone."})
+        @Config.LangKey("config.maidcompanions.beekeeper.needsCampfire")
+        public boolean needsCampfire = true;
+
+        @Config.Comment("How far around her she looks for hives, in blocks.")
+        @Config.LangKey("config.maidcompanions.beekeeper.range")
         @Config.RangeInt(min = 4, max = 32)
         public int range = 16;
     }
