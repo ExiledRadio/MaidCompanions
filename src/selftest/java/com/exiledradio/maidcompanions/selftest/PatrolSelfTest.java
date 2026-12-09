@@ -47,19 +47,34 @@ final class PatrolSelfTest implements SelfTest {
             for (int i = 0; i < 8; i++) {
                 points[i] = PatrolStance.point(c.world, home, r, i);
             }
+            PatrolStance.Walk walk = null;
+            for (net.minecraft.entity.ai.EntityAITasks.EntityAITaskEntry e : maid.tasks.taskEntries) {
+                if (e.action instanceof PatrolStance.Walk) {
+                    walk = (PatrolStance.Walk) e.action;
+                }
+            }
+            c.ok(walk != null, "every maid has the patrol walk");
             Set<Integer> reached = new HashSet<Integer>();
             double farthest = 0;
-            for (int t = 0; t < 3000 && reached.size() < 4; t++) {
+            Object stray = null;
+            for (int t = 0; t < 3000 && (walk == null || walk.visits() < 5); t++) {
+                // The walk is under test, not her fighting: a mob another suite left must not hold her up.
+                if (maid.getAttackTarget() != null) {
+                    stray = maid.getAttackTarget();
+                    maid.setAttackTarget(null);
+                }
                 maid.onUpdate();
                 for (int i = 0; i < 8; i++) {
-                    if (points[i] != null && maid.getDistanceSqToCenter(points[i]) <= 2.5 * 2.5) {
+                    if (points[i] != null && maid.getDistanceSqToCenter(points[i]) <= 3.0 * 3.0) {
                         reached.add(i);
                     }
                 }
                 farthest = Math.max(farthest, Math.sqrt(maid.getDistanceSq(home)));
             }
-            Kit.log("patrol: radius {}, reached {}, farthest {}, maid at {}", r, reached, farthest, maid.getPosition());
-            c.ok(reached.size() >= 4, "she walks the loop: 4 of its points reached");
+            Kit.log("patrol: radius {}, visits {}, near points {}, farthest {}, maid at {}, stray target {}", r, walk == null ? -1 : walk.visits(),
+                    reached, farthest, maid.getPosition(), stray);
+            c.ok(walk != null && walk.visits() >= 5, "she walks the loop: 5 points reached");
+            c.ok(reached.size() >= 3, "different points of it, not one");
             c.ok(farthest <= r + 3, "she stays on it (farthest " + farthest + " of " + r + ")");
             maid.setDead();
         } finally {

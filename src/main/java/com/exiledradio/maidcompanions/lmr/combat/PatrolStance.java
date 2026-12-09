@@ -23,7 +23,10 @@ public final class PatrolStance {
 
     static final int POINTS = 8;
     static final int PAUSE = 40;
-    static final int GIVE_UP = 200;
+    /** Updates without getting closer before she skips a point. */
+    static final int STALL = 100;
+    /** A point is a waypoint: this close counts. */
+    static final double ARRIVED_SQ = 3.0 * 3.0;
 
     private PatrolStance() {
     }
@@ -76,6 +79,9 @@ public final class PatrolStance {
         private BlockPos target;
         private int travel;
         private int pause;
+        private int visits;
+        private int stalled;
+        private double closest;
 
         public Walk(EntityLittleMaid maid) {
             this.maid = maid;
@@ -96,6 +102,11 @@ public final class PatrolStance {
         public void resetTask() {
             target = null;
             maid.getNavigator().clearPath();
+        }
+
+        /** How many points she has reached. For tests and debugging. */
+        public int visits() {
+            return visits;
         }
 
         /** The point she heads for now. For tests and debugging. */
@@ -135,18 +146,27 @@ public final class PatrolStance {
                     next = (next + 1) % POINTS;
                 }
                 travel = 0;
+                stalled = 0;
+                closest = Double.MAX_VALUE;
                 if (target == null) {
                     return;
                 }
             }
-            if (maid.getDistanceSqToCenter(target) <= 2.0 * 2.0) {
+            if (maid.getDistanceSqToCenter(target) <= ARRIVED_SQ) {
                 maid.getNavigator().clearPath();
                 target = null;
                 pause = PAUSE;
+                visits++;
                 return;
             }
+            // Given up only when she stops getting closer, not when she is slow.
+            double d = maid.getDistanceSqToCenter(target);
+            if (d < closest - 0.25) {
+                closest = d;
+                stalled = 0;
+            }
             if (travel++ % 20 == 0 && !maid.getNavigator().tryMoveToXYZ(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.8)
-                    || travel > GIVE_UP) {
+                    || ++stalled > STALL) {
                 target = null;
             }
         }
