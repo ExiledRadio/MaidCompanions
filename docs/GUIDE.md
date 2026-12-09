@@ -100,6 +100,12 @@ Put a shield in her offhand while she has a fighting job: Fencer, Bloodsucker, A
 
 Without a fighting job (a Sorter, a Farmer), a shield does nothing.
 
+## Patrol (stance)
+
+Put a banner in her offhand while she has a fighting job, and set her to freedom mode. She patrols a loop of 8 points around her home, 12 blocks out (`patrol.radius`, always 2 blocks inside her home distance). She pauses at each point to look around. When a hostile comes near, she fights it as usual, then goes back to the loop. A point she can't reach is skipped that round.
+
+Without freedom mode, or without a fighting job, a banner does nothing. A shield and a banner share the offhand, so she either guards or patrols.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

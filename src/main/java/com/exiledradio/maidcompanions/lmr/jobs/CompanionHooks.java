@@ -33,6 +33,8 @@ public class CompanionHooks extends EntityModeBase {
         defaultMove.addTask(28, new FarmerHarvest(owner));
         // The Guard stance's leash: drops a target that has drawn her away from her master.
         defaultMove.addTask(3, new com.exiledradio.maidcompanions.lmr.combat.GuardStance.Leash(owner));
+        // The Patrol stance: ahead of the home pull (32) and wandering (33), behind her fighting goals.
+        defaultMove.addTask(30, new com.exiledradio.maidcompanions.lmr.combat.PatrolStance.Walk(owner));
     }
 
     @Override

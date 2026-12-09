@@ -70,6 +70,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.guard")
     public static final Guard guard = new Guard();
 
+    @Config.Comment("The Patrol stance: a banner in her offhand while she fights in freedom mode makes her walk a loop around her home.")
+    @Config.LangKey("config.maidcompanions.patrol")
+    public static final Patrol patrol = new Patrol();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -367,6 +371,17 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.guard.leash")
         @Config.RangeInt(min = 4, max = 32)
         public int leash = 8;
+    }
+
+    public static final class Patrol {
+        @Config.Comment("The Patrol stance. Off: a banner in her offhand does nothing.")
+        @Config.LangKey("config.maidcompanions.patrol.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("How far from her home she walks her loop, in blocks. Kept 2 blocks inside her home distance.")
+        @Config.LangKey("config.maidcompanions.patrol.radius")
+        @Config.RangeInt(min = 3, max = 24)
+        public int radius = 12;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)
