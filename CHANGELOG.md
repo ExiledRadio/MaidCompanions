@@ -5,6 +5,7 @@
 - **Harvester**: Farmer maids (a hoe) also harvest ripe cocoa and nether wart and replant them, take melons and pumpkins grown from a stem, and pick sweet berries (Village & Pillage Backport, Future MC) and glow berries (Caves & Cliffs Backport). More picked plants can be added in the config.
 - **Rancher** job: a lead in her hand. She breeds the animals around her with food from her inventory, up to 10 grown animals of each kind, and feeds the young so they grow faster. Tamed pets are left alone.
 - **Beekeeper** job (Buzzy Bees Backport): a glass bottle in her hand. She bottles the honey of full hives with a campfire below, or shears honeycomb when she has no spare bottles.
+- **Archaeologist** job (Trails & Tales Backport): a brush in her hand. She brushes out the suspicious sand and gravel around her and keeps what she finds.
 
 ### 1.0.1
 

@@ -50,6 +50,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.beekeeper")
     public static final Beekeeper beekeeper = new Beekeeper();
 
+    @Config.Comment("Archaeologist maids (Trails & Tales Backport): a brush in her hand makes her brush suspicious sand and gravel.")
+    @Config.LangKey("config.maidcompanions.archaeologist")
+    public static final Archaeologist archaeologist = new Archaeologist();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -268,6 +272,24 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.beekeeper.range")
         @Config.RangeInt(min = 4, max = 32)
         public int range = 16;
+    }
+
+    public static final class Archaeologist {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Archaeologist job. Does nothing without Trails & Tales Backport.")
+        @Config.LangKey("config.maidcompanions.archaeologist.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid an archaeologist when in her hand, besides every brush. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as archaeologist:modid:name."})
+        @Config.LangKey("config.maidcompanions.archaeologist.triggers")
+        public String[] triggers = {"trailsandtalesbackport:brush"};
+
+        @Config.Comment("How far around her she looks for suspicious sand and gravel, in blocks.")
+        @Config.LangKey("config.maidcompanions.archaeologist.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 12;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

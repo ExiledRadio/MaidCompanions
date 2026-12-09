@@ -8,6 +8,12 @@ Written 2026-11-30.
 
 **Phase 1 is committed locally as 1.0.0 and 1.0.1 (every bundle makes a Collector). Nothing is pushed or released. Phase 2, the new professions, is planned in section 7 and is next.**
 
+- **Phase 2 progress:** Harvester, Rancher and Beekeeper are done and committed. Archaeologist is next (section 7).
+- **Second rig, from 2026-12-09:** `G:/VBPTest/maidcompanions-latest` (port 25974) runs the current family set: Core 1.8.1, Buzzy Bees 1.4.2, C&C 1.4.4, T&T 1.2.1, TT 1.3.1, UA 1.5.1 and V&P 2.9.2, plus LMR and Fluidlogged API. The old rig keeps Core 1.5.1, TT 1.1.2 and V&P 2.8.1.
+- **Found on the new rig (Phase 1, not yet fixed):**
+  - **Update Aquatic 1.5.1 breaks the Collector:** she never walks to drops. Bisected to UA alone (Core alone passes). The block jobs, which walk through our own goals, are fine with UA. Suspect LMR's own item-collect path; not investigated yet.
+  - **Core 1.8.0's "P134-packet" patch** (`SPacketEntityEffect`) throws a VerifyError the first time an effect packet is built (the medic suite). Core 1.8.1 doesn't have this problem.
+
 - In the add-on: the mace and crossbow (moved), follow through portals and teleports, Quartermaster, the Collector job, Porter to any storage, and Field medic.
 - Hooks used: LittleMaidReengaged's plugin API, Forge events, and reflection for the triggers. No mixins.
 - Self-tests:

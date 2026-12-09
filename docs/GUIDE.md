@@ -70,6 +70,12 @@ Put a glass bottle in her hand slot (`beekeeper.triggers`). She becomes a Beekee
 
 Without Buzzy Bees Backport the job doesn't exist, and a glass bottle picks no job.
 
+## Archaeologist (job, Trails & Tales Backport)
+
+Put a brush in her hand slot. She becomes an Archaeologist and looks for suspicious sand and gravel within 12 blocks (`archaeologist.range`), 4 up and down. She stands next to each one and brushes it as a player does, from the side facing her. What it held drops and she takes it, and each block she finishes wears the brush by one. Her finds go to the porter.
+
+Without Trails & Tales Backport the job doesn't exist.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

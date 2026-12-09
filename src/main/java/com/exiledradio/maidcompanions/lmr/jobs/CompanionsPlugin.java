@@ -27,5 +27,8 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.beekeeper.enabled && com.exiledradio.maidcompanions.compat.BuzzyBees.ready()) {
             manager.register(BeekeeperMode.class);
         }
+        if (ModConfig.archaeologist.enabled && com.exiledradio.maidcompanions.compat.TrailsAndTales.ready()) {
+            manager.register(ArchaeologistMode.class);
+        }
     }
 }

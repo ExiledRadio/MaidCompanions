@@ -49,6 +49,7 @@ public final class SelfTestRunner {
                 new HarvesterSelfTest(),
                 new RancherSelfTest(),
                 new BeekeeperSelfTest(),
+                new ArchaeologistSelfTest(),
         };
     }
 
