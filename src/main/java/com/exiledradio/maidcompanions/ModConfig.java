@@ -38,6 +38,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.porter")
     public static final Porter porter = new Porter();
 
+    @Config.Comment("Farmer maids (a hoe) also harvest cocoa, nether wart, melons, pumpkins and berries, and replant them.")
+    @Config.LangKey("config.maidcompanions.harvester")
+    public static final Harvester harvester = new Harvester();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -176,6 +180,36 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.medic.range")
         @Config.RangeInt(min = 1, max = 16)
         public int range = 5;
+    }
+
+    public static final class Harvester {
+        @Config.Comment("Farmer maids harvest more than wheat, carrots, potatoes and beetroot.")
+        @Config.LangKey("config.maidcompanions.harvester.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("Ripe cocoa pods, replanted.")
+        @Config.LangKey("config.maidcompanions.harvester.cocoa")
+        public boolean cocoa = true;
+
+        @Config.Comment("Ripe nether wart, replanted.")
+        @Config.LangKey("config.maidcompanions.harvester.netherWart")
+        public boolean netherWart = true;
+
+        @Config.Comment("Melons and pumpkins grown from a stem. The stem stays.")
+        @Config.LangKey("config.maidcompanions.harvester.melonsAndPumpkins")
+        public boolean melonsAndPumpkins = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Plants she picks the way a player does, with a right-click, once ripe. Block ids, modid:name.",
+                "Ripe means a \"berries\" property that is true, or an \"age\" property at its top or one below."})
+        @Config.LangKey("config.maidcompanions.harvester.pickBlocks")
+        public String[] pickBlocks = {"villagerbackport:sweet_berry_bush", "futuremc:sweet_berry_bush",
+                "cavesandcliffsbackport:cave_vines", "cavesandcliffsbackport:cave_vines_plant"};
+
+        @Config.Comment("How far around her she looks, in blocks.")
+        @Config.LangKey("config.maidcompanions.harvester.range")
+        @Config.RangeInt(min = 2, max = 16)
+        public int range = 8;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

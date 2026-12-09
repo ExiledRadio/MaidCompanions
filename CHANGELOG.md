@@ -1,5 +1,9 @@
 # Changelog
 
+### 1.1.0 (in progress)
+
+- **Harvester**: Farmer maids (a hoe) also harvest ripe cocoa and nether wart and replant them, take melons and pumpkins grown from a stem, and pick sweet berries (Village & Pillage Backport, Future MC) and glow berries (Caves & Cliffs Backport). More picked plants can be added in the config.
+
 ### 1.0.1
 
 - **Collector**: every Tricky Trials bundle works as her trigger, the sixteen dyed ones too, not only the plain one. What a bundle in her hand holds stays in it: she collects into her own inventory, and the bundle comes back out whole.

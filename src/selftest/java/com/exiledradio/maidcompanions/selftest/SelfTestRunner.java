@@ -46,6 +46,7 @@ public final class SelfTestRunner {
                 new CollectorSelfTest(),
                 new PorterSelfTest(),
                 new MedicSelfTest(),
+                new HarvesterSelfTest(),
         };
     }
 

@@ -29,6 +29,8 @@ public class CompanionHooks extends EntityModeBase {
         // Above following (31), wandering (33) and the home pull (32); below item collecting (22) and LittleMaidReengaged's
         // own chest search (4), so a vanilla chest it can use always comes first.
         defaultMove.addTask(29, new StorageDepositAI(owner));
+        // Farmer maids: the harvests LittleMaidReengaged's Farmer leaves alone.
+        defaultMove.addTask(28, new FarmerHarvest(owner));
     }
 
     @Override

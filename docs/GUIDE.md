@@ -38,6 +38,17 @@ Put a bundle from Tricky Trials Backport (any color), or a hopper, in her hand s
 
 Other trigger items: `collector.triggers`, or LittleMaidReengaged's own `Trigger.ItemIds` config with `collector:modid:name`.
 
+## Harvester (Farmer upgrade)
+
+LittleMaidReengaged's Farmer (a hoe in her hand) only tills, sows and reaps wheat-like crops. With this mod she also harvests, within 8 blocks of her (`harvester.range`):
+
+- ripe cocoa pods, replanted on their log with one of the beans;
+- ripe nether wart, replanted;
+- melons and pumpkins that grew from a stem; the stem stays, and ones you placed yourself are left alone;
+- plants picked with a right-click: sweet berries (Village & Pillage Backport or Future MC) and glow berries (Caves & Cliffs Backport). `harvester.pickBlocks` adds more, as `modid:name`. Ripe means a `berries` property that is true, or an `age` property at its top or one below.
+
+She works around her home in freedom mode, or within 8 blocks of you while following. Each harvest goes through her as a player would, so claim mods can stop her. What she harvests goes into her inventory, and the porter stores it.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.
