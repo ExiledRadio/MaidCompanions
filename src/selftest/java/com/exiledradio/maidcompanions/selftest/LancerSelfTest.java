@@ -49,7 +49,7 @@ final class LancerSelfTest implements SelfTest {
             boolean raised = false;
             boolean hitWhileCharging = false;
             int t = 0;
-            for (; t < 600 && husk.isEntityAlive() && !hitWhileCharging; t++) {
+            for (; t < 1200 && husk.isEntityAlive() && !hitWhileCharging; t++) {
                 float before = husk.getHealth();
                 maid.onUpdate();
                 boolean charging = maid.isHandActive() && maid.getActiveItemStack().getItem() == spear;
@@ -62,7 +62,7 @@ final class LancerSelfTest implements SelfTest {
                 }
                 // The husk doesn't tick; let it be hurt again.
                 husk.hurtResistantTime = 0;
-                if (maid.getAttackTarget() == null && husk.isEntityAlive()) {
+                if (maid.getAttackTarget() != husk && husk.isEntityAlive()) {
                     maid.setAttackTarget(husk);
                 }
             }

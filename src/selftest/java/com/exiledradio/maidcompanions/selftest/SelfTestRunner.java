@@ -53,6 +53,7 @@ public final class SelfTestRunner {
                 new SorterSelfTest(),
                 new LancerSelfTest(),
                 new HarpoonerSelfTest(),
+                new GuardSelfTest(),
         };
     }
 

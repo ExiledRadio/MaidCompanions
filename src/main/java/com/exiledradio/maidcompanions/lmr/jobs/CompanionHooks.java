@@ -31,6 +31,8 @@ public class CompanionHooks extends EntityModeBase {
         defaultMove.addTask(29, new StorageDepositAI(owner));
         // Farmer maids: the harvests LittleMaidReengaged's Farmer leaves alone.
         defaultMove.addTask(28, new FarmerHarvest(owner));
+        // The Guard stance's leash: drops a target that has drawn her away from her master.
+        defaultMove.addTask(3, new com.exiledradio.maidcompanions.lmr.combat.GuardStance.Leash(owner));
     }
 
     @Override

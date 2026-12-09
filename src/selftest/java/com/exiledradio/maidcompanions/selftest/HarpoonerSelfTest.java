@@ -75,7 +75,7 @@ final class HarpoonerSelfTest implements SelfTest {
                         a.onUpdate();
                     }
                 }
-                if (maid.getAttackTarget() == null && husk.isEntityAlive()) {
+                if (maid.getAttackTarget() != husk && husk.isEntityAlive()) {
                     maid.setAttackTarget(husk);
                 }
             }

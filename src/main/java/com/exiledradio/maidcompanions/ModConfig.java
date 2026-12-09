@@ -66,6 +66,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.harpooner")
     public static final Harpooner harpooner = new Harpooner();
 
+    @Config.Comment("The Guard stance: a shield in her offhand while she fights makes her a bodyguard.")
+    @Config.LangKey("config.maidcompanions.guard")
+    public static final Guard guard = new Guard();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -351,6 +355,18 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.harpooner.range")
         @Config.RangeInt(min = 6, max = 32)
         public int range = 16;
+    }
+
+    public static final class Guard {
+        @Config.Comment("The Guard stance. Off: a shield in her offhand does nothing.")
+        @Config.LangKey("config.maidcompanions.guard.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment({"How far from you a guarding maid may be drawn, in blocks. Farther, she drops her target and comes back.",
+                "She also leaves alone what is more than twice this far from you."})
+        @Config.LangKey("config.maidcompanions.guard.leash")
+        @Config.RangeInt(min = 4, max = 32)
+        public int leash = 8;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

@@ -9,6 +9,7 @@
 - **Sorter** job: a chest in her hand. Sneak-right-click a container while holding a chest and your nearest Sorter maid takes from it, carrying each kind of item to a nearby chest that already holds it or is empty, as the copper golem does.
 - **Lancer** job (Tricky Trials Backport): a spear in her hand. She fights as a Fencer would, but with spear charges: she runs at the target with the spear held out, backs off, and charges again.
 - **Harpooner** job (Update Aquatic Backport): a trident in her hand. She throws tridents at targets up to 16 blocks away, as a drowned does, and keeps her own; each throw wears it by one.
+- **Guard** stance: a shield in a fighting maid's offhand. She blocks hits from the front with it, goes for whoever hurts you and whatever you hit, and doesn't stray more than 8 blocks from you.
 
 ### 1.0.1
 

@@ -94,6 +94,12 @@ Put a trident in her hand slot. She becomes a Harpooner and picks her targets as
 
 Without Update Aquatic Backport the job doesn't exist.
 
+## Guard (stance)
+
+Put a shield in her offhand while she has a fighting job: Fencer, Bloodsucker, Archer, Lancer or Harpooner. She stands guard. A hit from in front of her lands on the shield instead, as it would on a player's: the shield wears and the attacker is pushed back. A hit from behind gets through, and an axe can knock the shield aside for 5 seconds. She goes for whoever hurts you and whatever you hit. When a fight would take her more than 8 blocks from you (`guard.leash`), she drops it and comes back. In freedom mode there is no leash.
+
+Without a fighting job (a Sorter, a Farmer), a shield does nothing.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.
