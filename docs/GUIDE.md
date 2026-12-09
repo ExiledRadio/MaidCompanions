@@ -49,6 +49,16 @@ LittleMaidReengaged's Farmer (a hoe in her hand) only tills, sows and reaps whea
 
 She works around her home in freedom mode, or within 8 blocks of you while following. Each harvest goes through her as a player would, so claim mods can stop her. What she harvests goes into her inventory, and the porter stores it.
 
+## Rancher (job)
+
+Put a lead in her hand slot (`rancher.triggers`). She becomes a Rancher and looks after the animals within 16 blocks (`rancher.range`) of her work area:
+
+- With the food an animal breeds on in her inventory (wheat for cows and sheep, carrots for pigs, seeds for chickens, and whatever a modded animal takes), she walks to two grown animals of one kind that are ready and feeds them, so they breed.
+- She only breeds a kind while fewer than 10 grown animals of it (`rancher.cap`) are near her, so pens don't fill up and lag.
+- She feeds young animals so they grow up faster (`rancher.feedYoung`).
+- She never feeds tamed pets or other maids.
+- The porter leaves the feed in her inventory.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

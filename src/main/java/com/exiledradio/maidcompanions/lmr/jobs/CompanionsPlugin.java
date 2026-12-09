@@ -20,5 +20,8 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.collector.enabled) {
             manager.register(CollectorMode.class);
         }
+        if (ModConfig.rancher.enabled) {
+            manager.register(RancherMode.class);
+        }
     }
 }

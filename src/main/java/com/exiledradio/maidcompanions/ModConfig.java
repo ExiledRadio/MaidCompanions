@@ -42,6 +42,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.harvester")
     public static final Harvester harvester = new Harvester();
 
+    @Config.Comment("Rancher maids: a lead in her hand makes her breed the animals around her with food from her inventory.")
+    @Config.LangKey("config.maidcompanions.rancher")
+    public static final Rancher rancher = new Rancher();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -210,6 +214,33 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.harvester.range")
         @Config.RangeInt(min = 2, max = 16)
         public int range = 8;
+    }
+
+    public static final class Rancher {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Rancher job.")
+        @Config.LangKey("config.maidcompanions.rancher.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a rancher when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as rancher:modid:name."})
+        @Config.LangKey("config.maidcompanions.rancher.triggers")
+        public String[] triggers = {"minecraft:lead"};
+
+        @Config.Comment("She breeds a kind of animal only while fewer than this many grown ones of it are near her.")
+        @Config.LangKey("config.maidcompanions.rancher.cap")
+        @Config.RangeInt(min = 2, max = 64)
+        public int cap = 10;
+
+        @Config.Comment("She also feeds young animals so they grow up faster.")
+        @Config.LangKey("config.maidcompanions.rancher.feedYoung")
+        public boolean feedYoung = true;
+
+        @Config.Comment("How far around her she looks for animals, in blocks.")
+        @Config.LangKey("config.maidcompanions.rancher.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 16;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)
