@@ -50,6 +50,7 @@ public final class SelfTestRunner {
                 new RancherSelfTest(),
                 new BeekeeperSelfTest(),
                 new ArchaeologistSelfTest(),
+                new SorterSelfTest(),
         };
     }
 

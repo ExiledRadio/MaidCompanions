@@ -33,6 +33,7 @@ public final class Hooks {
         MinecraftForge.EVENT_BUS.register(quartermaster);
         MinecraftForge.EVENT_BUS.register(new FieldMedic());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.CollectorMode.XpRedirect());
+        MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.SorterMode.Show());
         MaidCompanions.LOGGER.info("Maid helpers ready: portal follow, quartermaster, field medic, collector, porter.");
     }
 }

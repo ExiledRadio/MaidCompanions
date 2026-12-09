@@ -54,6 +54,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.archaeologist")
     public static final Archaeologist archaeologist = new Archaeologist();
 
+    @Config.Comment("Sorter maids: a chest in her hand makes her carry items from a chest you show her into the chests around.")
+    @Config.LangKey("config.maidcompanions.sorter")
+    public static final Sorter sorter = new Sorter();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -290,6 +294,24 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.archaeologist.range")
         @Config.RangeInt(min = 4, max = 32)
         public int range = 12;
+    }
+
+    public static final class Sorter {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Sorter job.")
+        @Config.LangKey("config.maidcompanions.sorter.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a sorter when in her hand. Sneak-right-click a chest holding one to make it her input. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as sorter:modid:name."})
+        @Config.LangKey("config.maidcompanions.sorter.triggers")
+        public String[] triggers = {"minecraft:chest", "minecraft:trapped_chest", "trickytrialsbackport:copper_chest"};
+
+        @Config.Comment("How far across from her she looks for chests to fill, in blocks (8 up or down).")
+        @Config.LangKey("config.maidcompanions.sorter.range")
+        @Config.RangeInt(min = 4, max = 48)
+        public int range = 32;
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

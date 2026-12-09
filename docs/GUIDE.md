@@ -76,6 +76,12 @@ Put a brush in her hand slot. She becomes an Archaeologist and looks for suspici
 
 Without Trails & Tales Backport the job doesn't exist.
 
+## Sorter (job)
+
+Put a chest in her hand slot (a chest, trapped chest, or a Tricky Trials copper chest). She becomes a Sorter. Then show her where to take from: hold a chest yourself, sneak, and right-click the container she should empty. Your nearest Sorter maid within 16 blocks takes it as her input, and the action bar says so.
+
+She takes up to 16 of the first stack in the input and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that is empty or already holds that item. Copper chests count. A chest with no room is skipped for 5 minutes. When nothing fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

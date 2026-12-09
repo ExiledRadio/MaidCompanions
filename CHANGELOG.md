@@ -6,6 +6,7 @@
 - **Rancher** job: a lead in her hand. She breeds the animals around her with food from her inventory, up to 10 grown animals of each kind, and feeds the young so they grow faster. Tamed pets are left alone.
 - **Beekeeper** job (Buzzy Bees Backport): a glass bottle in her hand. She bottles the honey of full hives with a campfire below, or shears honeycomb when she has no spare bottles.
 - **Archaeologist** job (Trails & Tales Backport): a brush in her hand. She brushes out the suspicious sand and gravel around her and keeps what she finds.
+- **Sorter** job: a chest in her hand. Sneak-right-click a container while holding a chest and your nearest Sorter maid takes from it, carrying each kind of item to a nearby chest that already holds it or is empty, as the copper golem does.
 
 ### 1.0.1
 
