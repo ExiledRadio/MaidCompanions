@@ -7,6 +7,7 @@
 - **Beekeeper** job (Buzzy Bees Backport): a glass bottle in her hand. She bottles the honey of full hives with a campfire below, or shears honeycomb when she has no spare bottles.
 - **Archaeologist** job (Trails & Tales Backport): a brush in her hand. She brushes out the suspicious sand and gravel around her and keeps what she finds.
 - **Sorter** job: a chest in her hand. Sneak-right-click a container while holding a chest and your nearest Sorter maid takes from it, carrying each kind of item to a nearby chest that already holds it or is empty, as the copper golem does.
+- **Lancer** job (Tricky Trials Backport): a spear in her hand. She fights as a Fencer would, but with spear charges: she runs at the target with the spear held out, backs off, and charges again.
 
 ### 1.0.1
 

@@ -58,6 +58,10 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.sorter")
     public static final Sorter sorter = new Sorter();
 
+    @Config.Comment("Lancer maids (Tricky Trials Backport): a spear in her hand makes her fight with spear charges.")
+    @Config.LangKey("config.maidcompanions.lancer")
+    public static final Lancer lancer = new Lancer();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -312,6 +316,19 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.sorter.range")
         @Config.RangeInt(min = 4, max = 48)
         public int range = 32;
+    }
+
+    public static final class Lancer {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Lancer job. Does nothing without Tricky Trials Backport.")
+        @Config.LangKey("config.maidcompanions.lancer.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a lancer when in her hand, besides every spear. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as lancer:modid:name."})
+        @Config.LangKey("config.maidcompanions.lancer.triggers")
+        public String[] triggers = {};
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

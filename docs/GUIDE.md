@@ -82,6 +82,12 @@ Put a chest in her hand slot (a chest, trapped chest, or a Tricky Trials copper 
 
 She takes up to 16 of the first stack in the input and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that is empty or already holds that item. Copper chests count. A chest with no room is skipped for 5 minutes. When nothing fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
 
+## Lancer (job, Tricky Trials Backport)
+
+Put a spear in her hand slot, any tier. She becomes a Lancer and picks her targets as a Fencer does: whoever hurts her or you, then the nearest hostile. She fights with Tricky Trials' own spear goal, the one its zombies use. She holds the spear out and runs at the target, and the charge hits harder the faster she goes. Then she backs off and charges again. Up close she also jabs with LittleMaidReengaged's ordinary melee.
+
+Without Tricky Trials Backport the job doesn't exist.
+
 ## Porter
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.

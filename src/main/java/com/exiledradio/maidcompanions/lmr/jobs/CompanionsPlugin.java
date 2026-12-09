@@ -33,5 +33,8 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.archaeologist.enabled && com.exiledradio.maidcompanions.compat.TrailsAndTales.ready()) {
             manager.register(ArchaeologistMode.class);
         }
+        if (ModConfig.lancer.enabled && com.exiledradio.maidcompanions.compat.TrickyTrials.spearsReady()) {
+            manager.register(LancerMode.class);
+        }
     }
 }

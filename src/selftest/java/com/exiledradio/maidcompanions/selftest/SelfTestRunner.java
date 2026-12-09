@@ -51,6 +51,7 @@ public final class SelfTestRunner {
                 new BeekeeperSelfTest(),
                 new ArchaeologistSelfTest(),
                 new SorterSelfTest(),
+                new LancerSelfTest(),
         };
     }
 

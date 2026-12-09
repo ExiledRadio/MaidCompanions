@@ -68,8 +68,13 @@ public abstract class TriggerJob extends EntityModeBase {
 
     @Override
     public final void addEntityMode(EntityAITasks defaultMove, EntityAITasks defaultTargeting) {
-        owner.addMaidMode(mode, new EntityAITasks[] {defaultMove, defaultTargeting});
+        owner.addMaidMode(mode, new EntityAITasks[] {defaultMove, targeting(defaultTargeting)});
         addGoals(defaultMove, defaultTargeting);
+    }
+
+    /** The targeting task list this job uses; the shared one unless the job fights. */
+    protected EntityAITasks targeting(EntityAITasks defaultTargeting) {
+        return defaultTargeting;
     }
 
     @Override
