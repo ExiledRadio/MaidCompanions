@@ -413,7 +413,17 @@ public final class ModConfig {
         @Config.RangeInt(min = 1, max = 128)
         public int maxVein = 32;
 
-        @Config.Comment("She lights dark spots underground with torches from her inventory.")
+        @Config.Comment("Strip mining: how long her main tunnel is. Sneak-right-click a miner with a pickaxe to start one.")
+        @Config.LangKey("config.maidcompanions.miner.tunnelLength")
+        @Config.RangeInt(min = 1, max = 256)
+        public int tunnelLength = 64;
+
+        @Config.Comment("Strip mining: how long the side branches are, every 3 blocks to both sides. 0: no branches.")
+        @Config.LangKey("config.maidcompanions.miner.branchLength")
+        @Config.RangeInt(min = 0, max = 64)
+        public int branchLength = 16;
+
+        @Config.Comment("She lights dark spots underground, and her strip mines every 8 blocks, with torches from her inventory.")
         @Config.LangKey("config.maidcompanions.miner.torches")
         public boolean torches = true;
     }

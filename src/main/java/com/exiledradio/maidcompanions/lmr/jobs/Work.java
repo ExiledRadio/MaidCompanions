@@ -17,6 +17,9 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.BlockEvent;
 
 import java.util.List;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 /**
  * What a working maid may touch and how her finds reach her. Her block work goes through her avatar, the fake player
@@ -86,11 +89,16 @@ public final class Work {
 
     /** Takes the drops that just fell around a block (spawned this tick or last) into her inventory. */
     public static int gather(EntityLittleMaid maid, BlockPos pos) {
+        return gather(maid, pos, null);
+    }
+
+    /** As {@link #gather(EntityLittleMaid, BlockPos)}, only the stacks {@code keep} accepts (null: all). */
+    public static int gather(EntityLittleMaid maid, BlockPos pos, @Nullable Predicate<ItemStack> keep) {
         World world = maid.world;
         List<EntityItem> items = world.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(pos).grow(1.0));
         int n = 0;
         for (EntityItem item : items) {
-            if (item.isDead || item.ticksExisted > 2) {
+            if (item.isDead || item.ticksExisted > 2 || keep != null && !keep.test(item.getItem())) {
                 continue;
             }
             ItemStack stack = item.getItem().copy();

@@ -112,6 +112,10 @@ Put a pickaxe in her hand slot, any tier. She becomes a Miner, your mining buddy
 
 She breaks each block as you would, so claims can refuse it, Fortune and Silk Touch apply, and her pickaxe wears. She takes what drops. She skips ore her pickaxe can't harvest (diamond with a stone pickaxe), and she stops with one use left on it and tells you. Underground, give her torches and she places one wherever it's dark (`miner.torches`). She never breaks anything but the ore.
 
+**Strip mining.** Sneak-right-click her with a pickaxe and she strip mines from where she stands, at that height, in the direction you face. She goes into freedom mode with her home at the start. She digs a 2-high main tunnel 64 blocks long (`miner.tunnelLength`), with 2-high side branches 16 blocks long (`miner.branchLength`) to both sides every 3 blocks. She keeps the ore she digs and mines any vein she uncovers within reach. Stone, dirt and gravel drop and stay in the tunnel. Give her torches: one goes on the main tunnel's wall every 8 blocks.
+
+She never breaks a block that touches water or lava. A branch ends there, and the main tunnel stops. She also stops when the tunnel is done, her pickaxe is nearly broken, her inventory is full, or she runs out of torches, and tells you why in chat. Then she walks back to her home. Sneak-right-click her with an empty hand to stop her early. Taking her pickaxe or calling her back to follow you stops her too.
+
 ## Merchant (job)
 
 Put emeralds in her hand slot. She becomes a Merchant and sells what she carries to villagers within 16 blocks (near you while she follows you, near her home in freedom mode). She takes any offer that buys an item she has for emeralds, one trade a second, the same trade you would make. The villager's limits apply: uses run out, it restocks, and it gains experience (Village & Pillage villagers too). She keeps the emeralds.

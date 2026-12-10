@@ -11,7 +11,7 @@
 - **Harpooner** job (Update Aquatic Backport): a trident in her hand. She throws tridents at targets up to 16 blocks away, as a drowned does, and keeps her own; each throw wears it by one.
 - **Guard** stance: a shield in a fighting maid's offhand. She blocks hits from the front with it, goes for whoever hurts you and whatever you hit, and doesn't stray more than 8 blocks from you.
 - **Patrol** stance: a banner in a fighting maid's offhand, in freedom mode. She walks a loop around her home, pausing at each point, and fights what she meets.
-- **Miner** job: a pickaxe in her hand. Break into an ore while she follows you and she mines the rest of the vein, takes the drops, and lights the dark with torches from her inventory.
+- **Miner** job: a pickaxe in her hand. Break into an ore while she follows you and she mines the rest of the vein, takes the drops, and lights the dark with torches from her inventory. Sneak-right-click her with a pickaxe and she strip mines on her own at that height, the way you face: a 2-high tunnel with side branches every 3 blocks. She keeps the ore, leaves the stone, puts up torches, and stays clear of water and lava.
 - **Merchant** job: emeralds in her hand. She sells what she carries to the villagers nearby through their own offers, as a player would, and keeps the emeralds. She never sells her sugar, cake, or what you list in the config.
 - **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
 
