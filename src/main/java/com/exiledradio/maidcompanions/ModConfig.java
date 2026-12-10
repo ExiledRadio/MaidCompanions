@@ -58,7 +58,7 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.sorter")
     public static final Sorter sorter = new Sorter();
 
-    @Config.Comment("Lancer maids (Tricky Trials Backport): a spear in her hand makes her fight with spear charges.")
+    @Config.Comment("Lancer maids (Tricky Trials Backport): a spear in her hand makes her fight with the spear: jabs, and a lunge charge every few seconds.")
     @Config.LangKey("config.maidcompanions.lancer")
     public static final Lancer lancer = new Lancer();
 
@@ -349,6 +349,11 @@ public final class ModConfig {
                 "LittleMaidReengaged's own Trigger.ItemIds config can add more as lancer:modid:name."})
         @Config.LangKey("config.maidcompanions.lancer.triggers")
         public String[] triggers = {};
+
+        @Config.Comment("Seconds between a lancer's lunge charges, her power move. Between them she jabs.")
+        @Config.LangKey("config.maidcompanions.lancer.chargeCooldown")
+        @Config.RangeInt(min = 1, max = 120)
+        public int chargeCooldown = 8;
     }
 
     public static final class Harpooner {

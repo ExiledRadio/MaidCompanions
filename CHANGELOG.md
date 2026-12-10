@@ -7,8 +7,8 @@
 - **Beekeeper** job (Buzzy Bees Backport): a glass bottle in her hand. She bottles the honey of full hives with a campfire below, or shears honeycomb when she has no spare bottles.
 - **Archaeologist** job (Trails & Tales Backport): a brush in her hand. She brushes out the suspicious sand and gravel around her and keeps what she finds.
 - **Sorter** job: a chest in her hand. Sneak-right-click a container while holding a chest and your nearest Sorter maid takes from it, carrying each kind of item to a nearby chest that already holds it or is empty, as the copper golem does.
-- **Lancer** job (Tricky Trials Backport): a spear in her hand. She fights as a Fencer would, but with spear charges: she runs at the target with the spear held out, backs off, and charges again.
-- **Harpooner** job (Update Aquatic Backport): a trident in her hand. She throws tridents at targets up to 16 blocks away, as a drowned does, and keeps her own; each throw wears it by one.
+- **Lancer** job (Tricky Trials Backport): a spear in her hand. She jabs as a Fencer fights, and every 8 seconds makes her power move, the lunge charge: she raises the spear for a moment, then dashes at a foe 3 to 10 blocks off and runs it through, with heavy damage and a strong knockback, hitting any other hostile mob in her path too.
+- **Harpooner** job (Update Aquatic Backport): a trident in her hand. She throws tridents at targets up to 16 blocks away, leading a moving target and allowing for the drop, and keeps her own; each throw wears it by one.
 - **Guard** stance: a shield in a fighting maid's offhand. She blocks hits from the front with it, goes for whoever hurts you and whatever you hit, and doesn't stray more than 8 blocks from you.
 - **Patrol** stance: a banner in a fighting maid's offhand, in freedom mode. She walks a loop around her home, pausing at each point, and fights what she meets.
 - **Miner** job: a pickaxe in her hand. Break into an ore while she follows you and she mines the rest of the vein, takes the drops, and lights the dark with torches from her inventory. Sneak-right-click her with a pickaxe and she strip mines on her own at that height, the way you face: a 2-high tunnel with side branches every 3 blocks. She keeps the ore, leaves the stone, puts up torches, and stays clear of water and lava.
@@ -21,7 +21,9 @@
   - An Archaeologist wags her brush while she brushes.
   - Sorters open the chests they work at, and put an item with its kind before using an empty chest.
   - Merchants take the experience a villager lets out on a trade.
-- **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
+  - Sorters skip an item that has nowhere to go and move on to the next. Before, she took it out, put it back, and took the same stack again forever.
+  - A Lancer's spear (any item set in a maid's hand as she appears) shows from the start, not only after her first hit.
+  - Maids never hurt or knock back their master, other maids or their master's pets: a spear charge or a thrown trident passes them by.- **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
 
 ### 1.0.1
 

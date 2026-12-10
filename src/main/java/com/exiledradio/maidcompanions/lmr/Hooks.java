@@ -33,6 +33,7 @@ public final class Hooks {
         MinecraftForge.EVENT_BUS.register(quartermaster);
         MinecraftForge.EVENT_BUS.register(new FieldMedic());
         MinecraftForge.EVENT_BUS.register(new InventorySync());
+        MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.combat.FriendlyFire());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.CollectorMode.XpRedirect());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.SorterMode.Show());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.HarpoonerMode.Harpoons());

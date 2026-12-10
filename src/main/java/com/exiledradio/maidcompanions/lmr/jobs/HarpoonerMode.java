@@ -9,6 +9,7 @@ import net.blacklab.lmr.entity.littlemaid.ai.target.EntityAILMNearestAttackableT
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAITasks;
@@ -18,7 +19,6 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -42,11 +42,16 @@ public class HarpoonerMode extends TriggerJob {
     public static final String MODE = "Harpooner";
     /** Tridents thrown, all harpooners: for tests. */
     public static int thrown;
+    /** Thrown tridents that hurt what they hit, all harpooners: for tests. */
+    public static int hits;
     /** Ahead of LittleMaidReengaged's melee (6). */
     static final int THROW_PRIORITY = 5;
     /** Closer than this she uses melee. */
     static final double MIN_RANGE = 4.0;
     static final int COOLDOWN = 40;
+    /** A player's throw speed (the drowned's is 1.6): flatter and surer at range. */
+    public static final float SPEED = 2.5F;
+    static final float INACCURACY = 1.0F;
     public static final String HARPOON_TAG = "maidcompanions:harpoon";
     /** A thrown copy that never lands is gone after this long. */
     static final int HARPOON_LIFE = 200;
@@ -101,7 +106,7 @@ public class HarpoonerMode extends TriggerJob {
         return c != null && c.isInstance(s.getItem()) ? s : ItemStack.EMPTY;
     }
 
-    /** Throws a copy of her trident at {@code target}, as Update Aquatic's drowned aim. */
+    /** Throws a copy of her trident at {@code target}, leading it and allowing for the drop ({@link #aim}). */
     void hurl(EntityLivingBase target) {
         ItemStack held = trident();
         if (held.isEmpty()) {
@@ -118,11 +123,8 @@ public class HarpoonerMode extends TriggerJob {
         }
         EnchantmentHelper.setEnchantments(ench, copy);
         EntityArrow t = UpdateAquatic.thrown(owner.world, owner, copy);
-        double dx = target.posX - owner.posX;
-        double dy = target.getEntityBoundingBox().minY + target.height / 3.0F - t.posY;
-        double dz = target.posZ - owner.posZ;
-        double flat = MathHelper.sqrt(dx * dx + dz * dz);
-        t.shoot(dx, dy + flat * 0.2, dz, 1.6F, 4.0F);
+        double[] aim = aim(t.posX, t.posY, t.posZ, target);
+        t.shoot(aim[0], aim[1], aim[2], SPEED, INACCURACY);
         owner.world.spawnEntity(t);
         thrown++;
         // The copy must never be picked up, or every throw is a free trident. LittleMaidReengaged marks arrows near a
@@ -137,6 +139,72 @@ public class HarpoonerMode extends TriggerJob {
         }
         held.damageItem(1, owner);
         owner.maidInventory.markDirty();
+    }
+
+    /**
+     * Where to throw from {@code (x, y, z)} to hit {@code target}: the trident's own flight (in air each tick it moves,
+     * then slows by 0.99 and falls by 0.05) at {@link #SPEED}, on the low arc, aimed where the target will be when it
+     * arrives (its last tick's move, kept up for the flight). @return the throw's direction
+     */
+    public static double[] aim(double x, double y, double z, EntityLivingBase target) {
+        double vx = target.posX - target.lastTickPosX;
+        double vz = target.posZ - target.lastTickPosZ;
+        if (vx * vx + vz * vz > 1.0) {
+            // Not a walk: a teleport, or a target that hasn't moved yet since it appeared.
+            vx = 0;
+            vz = 0;
+        }
+        double tx = target.posX;
+        double tz = target.posZ;
+        double ty = target.getEntityBoundingBox().minY + target.height * 0.5;
+        double pitch = 0.0;
+        for (int pass = 0; pass < 3; pass++) {
+            double dx = tx - x;
+            double dz = tz - z;
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            double dy = ty - y;
+            // The pitch whose flight crosses the target's distance at its height: higher pitch, higher crossing.
+            double lo = -Math.PI / 4;
+            double hi = Math.PI / 4;
+            int ticks = 0;
+            for (int i = 0; i < 24; i++) {
+                pitch = (lo + hi) / 2;
+                double[] r = fly(pitch, flat);
+                ticks = (int) r[1];
+                if (r[0] < dy) {
+                    lo = pitch;
+                } else {
+                    hi = pitch;
+                }
+            }
+            tx = target.posX + vx * ticks;
+            tz = target.posZ + vz * ticks;
+        }
+        double dx = tx - x;
+        double dz = tz - z;
+        double flat = Math.max(1.0E-4, Math.sqrt(dx * dx + dz * dz));
+        return new double[] {dx / flat * Math.cos(pitch), Math.sin(pitch), dz / flat * Math.cos(pitch)};
+    }
+
+    /** A throw at {@code pitch} (radians, up positive): its height when {@code flat} blocks out, and the ticks taken. */
+    public static double[] fly(double pitch, double flat) {
+        double h = SPEED * Math.cos(pitch);
+        double v = SPEED * Math.sin(pitch);
+        double across = 0;
+        double up = 0;
+        for (int tick = 1; tick <= 200; tick++) {
+            double nextAcross = across + h;
+            double nextUp = up + v;
+            if (nextAcross >= flat) {
+                double f = h <= 0 ? 1 : (flat - across) / h;
+                return new double[] {up + v * f, tick};
+            }
+            across = nextAcross;
+            up = nextUp;
+            h *= 0.99;
+            v = v * 0.99 - 0.05;
+        }
+        return new double[] {-1.0E9, 200};
     }
 
     /**
@@ -158,6 +226,14 @@ public class HarpoonerMode extends TriggerJob {
                     t.setDead();
                     it.remove();
                 }
+            }
+        }
+
+        @SubscribeEvent
+        public void onHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+            Entity direct = event.getSource().getImmediateSource();
+            if (direct != null && direct.getTags().contains(HARPOON_TAG)) {
+                hits++;
             }
         }
 

@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
  * {@code TransportItemsBetweenContainers}), from an input container her master shows her: sneak-right-click a
  * container holding a chest, and the nearest Sorter maid of yours within 16 blocks takes it as her input.
  *
- * <p>She takes up to 16 of the first stack in the input, walks to the nearest chest or trapped chest within 32 blocks
+ * <p>She takes up to 16 of the first stack in the input that has somewhere to go, walks to the nearest chest or trapped chest within 32 blocks
  * across and 8 up or down that already holds that item (or, with none, the nearest empty one), opens it a moment, and
  * puts them in. A chest
  * that takes nothing is remembered for 5 minutes (10 at most). When nothing fits she puts the rest back and rests 7
@@ -311,11 +311,28 @@ public class SorterMode extends TriggerJob {
             }
         }
 
-        /** Up to 16 of the first stack in the input, into her inventory. @return how many */
+        /**
+         * Up to 16 of the first stack in the input that has a chest to go to, into her inventory. A stack with nowhere
+         * to go stays put: she never carries it out only to bring it back. @return how many
+         */
         private int take(IItemHandler h) {
+            java.util.List<ItemStack> nowhere = new java.util.ArrayList<ItemStack>();
             for (int i = 0; i < h.getSlots(); i++) {
                 ItemStack s = h.getStackInSlot(i);
                 if (s.isEmpty()) {
+                    continue;
+                }
+                boolean known = false;
+                for (ItemStack n : nowhere) {
+                    known |= ItemHandlerHelper.canItemStacksStack(n, s);
+                }
+                if (known) {
+                    continue;
+                }
+                kind = s.copy();
+                kind.setCount(1);
+                if (findOutput() == null) {
+                    nowhere.add(kind);
                     continue;
                 }
                 ItemStack got = h.extractItem(i, Math.min(CARRY, s.getCount()), false);

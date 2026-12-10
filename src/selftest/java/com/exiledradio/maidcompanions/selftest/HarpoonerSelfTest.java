@@ -111,5 +111,48 @@ final class HarpoonerSelfTest implements SelfTest {
         } finally {
             Kit.remove(c, master);
         }
+        // Her aim leads and allows for the drop: the flight it picks passes through the target.
+        aimCheck(c, 24, 0, 0.15, "a husk 24 blocks off walking across");
+        aimCheck(c, 32, -4, 0.0, "a husk 32 blocks off and 4 down");
+        aimCheck(c, 12, 3, 0.1, "a husk 12 blocks off and 3 up, walking across");
+    }
+
+    /** Throws (on paper) from the origin at a husk {@code far} blocks along x, walking {@code speed} a tick along z. */
+    private static void aimCheck(Check c, double far, double up, double speed, String what) {
+        net.minecraft.entity.monster.EntityHusk h = new net.minecraft.entity.monster.EntityHusk(c.world);
+        h.setPosition(far, up, 0);
+        h.lastTickPosX = far;
+        h.lastTickPosZ = -speed;
+        double y0 = 1.4;
+        double[] dir = HarpoonerMode.aim(0, y0, 0, h);
+        double n = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+        double vx = dir[0] / n * HarpoonerMode.SPEED;
+        double vy = dir[1] / n * HarpoonerMode.SPEED;
+        double vz = dir[2] / n * HarpoonerMode.SPEED;
+        double x = 0;
+        double y = y0;
+        double z = 0;
+        double best = Double.MAX_VALUE;
+        for (int t = 1; t <= 100; t++) {
+            // Sub-steps: the trident's tick checks the whole segment it moves.
+            for (int k = 1; k <= 10; k++) {
+                double px = x + vx * k / 10.0;
+                double py = y + vy * k / 10.0;
+                double pz = z + vz * k / 10.0;
+                double hz = speed * t;
+                double dx = px - far;
+                double dy = py - (up + h.height * 0.5);
+                double dz = pz - hz;
+                best = Math.min(best, Math.sqrt(dx * dx + dy * dy + dz * dz));
+            }
+            x += vx;
+            y += vy;
+            z += vz;
+            vx *= 0.99;
+            vy = vy * 0.99 - 0.05;
+            vz *= 0.99;
+        }
+        Kit.log("harpooner aim: {}: closest {}", what, best);
+        c.ok(best < 0.6, "her aim meets " + what + " (closest " + String.format("%.2f", best) + ")");
     }
 }

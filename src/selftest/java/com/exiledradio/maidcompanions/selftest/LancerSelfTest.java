@@ -13,7 +13,7 @@ import net.minecraft.util.math.BlockPos;
 
 /**
  * The Lancer (Tricky Trials Backport): without the mod the job is missing; with it, a spear makes her a lancer, and
- * against a husk she raises the spear and charges (Tricky Trials' own spear goal) and the husk is hurt.
+ * against a husk 8 blocks off she raises the spear and makes her lunge charge, and the charge itself hurts the husk.
  */
 final class LancerSelfTest implements SelfTest {
 
@@ -38,7 +38,7 @@ final class LancerSelfTest implements SelfTest {
 
             // A husk: it doesn't burn in the sun, and it stands still (no AI) so the test is hers alone.
             EntityHusk husk = new EntityHusk(c.world);
-            husk.setPosition(area.getX() + 16.5, area.getY(), area.getZ() + 16.5);
+            husk.setPosition(area.getX() + 14.5, area.getY(), area.getZ() + 16.5);
             husk.setNoAI(true);
             c.world.spawnEntity(husk);
             float full = husk.getHealth();
@@ -46,6 +46,7 @@ final class LancerSelfTest implements SelfTest {
             // Her melee off: what hurts the husk is the charge alone.
             maid.aiAttack.setEnable(false);
 
+            int strikes0 = LancerMode.strikes;
             boolean raised = false;
             boolean hitWhileCharging = false;
             int t = 0;
@@ -73,6 +74,7 @@ final class LancerSelfTest implements SelfTest {
             c.ok(raised, "she raises the spear to charge");
             c.ok(hitWhileCharging || !husk.isEntityAlive() || husk.getHealth() < full, "the husk is hurt");
             c.ok(hitWhileCharging, "the charge itself hits");
+            c.ok(LancerMode.strikes > strikes0, "the lunge charge strikes its target");
             husk.setDead();
             maid.setDead();
         } finally {

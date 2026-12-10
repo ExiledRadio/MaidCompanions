@@ -64,6 +64,8 @@ public final class SelfTestRunner {
                 new StripMineSelfTest(),
                 new MerchantSelfTest(),
                 new ArenaLiveTest(),
+                new SorterLiveTest(),
+                new FriendlyLiveTest(),
                 new DemoBuild(),
                 new DemoSelfTest(),
         };

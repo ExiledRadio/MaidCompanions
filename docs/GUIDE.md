@@ -80,17 +80,17 @@ Without Trails & Tales Backport the job doesn't exist.
 
 Put a chest in her hand slot (a chest, trapped chest, or a Tricky Trials copper chest). She becomes a Sorter. Then show her where to take from: hold a chest yourself, sneak, and right-click the container she should empty. Your nearest Sorter maid within 16 blocks takes it as her input, and the action bar says so.
 
-She takes up to 16 of the first stack in the input and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that already holds that item, or, if none does, the nearest empty one. She opens each chest she works at, lid and all. Copper chests count. A chest with no room is skipped for 5 minutes. When nothing fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
+She takes up to 16 of the first stack in the input that has somewhere to go and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that already holds that item, or, if none does, the nearest empty one. She opens each chest she works at, lid and all. Copper chests count. A chest with no room is skipped for 5 minutes. A stack with nowhere to go stays in the input, and she moves on to the next. When a chest fills on her way and nothing else fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
 
 ## Lancer (job, Tricky Trials Backport)
 
-Put a spear in her hand slot, any tier. She becomes a Lancer and picks her targets as a Fencer does: whoever hurts her or you, then the nearest hostile. She fights with Tricky Trials' own spear goal, the one its zombies use. She holds the spear out and runs at the target, and the charge hits harder the faster she goes. Then she backs off and charges again. Up close she also jabs with LittleMaidReengaged's ordinary melee.
+Put a spear in her hand slot, any tier. She becomes a Lancer and picks her targets as a Fencer does: whoever hurts her or you, then the nearest hostile. Mostly she jabs with the spear, as a Fencer fights. Every 8 seconds (`lancer.chargeCooldown`) she makes her power move, the **lunge charge**, at a foe 3 to 10 blocks off that she can see. She raises the spear for half a second (the spear's own right-click charge, with its sound), then dashes straight at the foe and runs it through. The hit does twice the spear's attack damage plus 4, with its enchantments, knocks the foe well back and throws it off whatever it rides. Any other hostile mob in her path is hit too. You, your maids and your pets never are: her charge, and every other maid's hit, passes them by.
 
 Without Tricky Trials Backport the job doesn't exist.
 
 ## Harpooner (job, Update Aquatic Backport)
 
-Put a trident in her hand slot. She becomes a Harpooner and picks her targets as a Fencer does. She throws at targets 4 to 16 blocks away (`harpooner.range`) that she can see, about every 2 seconds, as a drowned does. She keeps her own trident. Each throw is a copy of it, carrying its enchantments (Impaling, Channeling) but not Loyalty or Riptide, and wears hers by one. The thrown copy can't be picked up and disappears where it lands. Closer than 4 blocks she fights with ordinary melee.
+Put a trident in her hand slot. She becomes a Harpooner and picks her targets as a Fencer does. She throws at targets 4 to 16 blocks away (`harpooner.range`) that she can see, about every 2 seconds, thrown as hard as a player throws. She aims where a moving target will be when the trident arrives, and higher for the drop at range. She keeps her own trident. Each throw is a copy of it, carrying its enchantments (Impaling, Channeling) but not Loyalty or Riptide, and wears hers by one. The thrown copy can't be picked up and disappears where it lands. It flies through you, your maids and your pets. Closer than 4 blocks she fights with ordinary melee.
 
 Without Update Aquatic Backport the job doesn't exist.
 
