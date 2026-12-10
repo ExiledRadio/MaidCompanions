@@ -78,7 +78,7 @@ public class ArchaeologistMode extends TriggerJob {
             if (!Work.mayUse(maid, pos, face(maid, pos))) {
                 return true;
             }
-            maid.swingArm(EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             SoundEvent sound = TrailsAndTales.brushSound(state.getBlock());
             if (sound != null) {
                 world.playSound(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);

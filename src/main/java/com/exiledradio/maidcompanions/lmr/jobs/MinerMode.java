@@ -339,7 +339,7 @@ public class MinerMode extends TriggerJob {
         }
         owner.maidInventory.decrStackSize(slot, 1);
         owner.maidInventory.markDirty();
-        owner.swingArm(EnumHand.MAIN_HAND);
+        com.exiledradio.maidcompanions.lmr.Maids.swing(owner);
         world.playSound(null, at, SoundEvents.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 0.8F, 1.0F);
         return true;
     }
@@ -589,7 +589,7 @@ public class MinerMode extends TriggerJob {
             if (travel++ % 5 != 0) {
                 return;
             }
-            maid.swingArm(EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             world.playSound(null, target, state.getBlock().getSoundType(state, world, target, maid).getHitSound(), SoundCategory.BLOCKS, 0.5F, 0.8F);
             if (++swings < SWINGS) {
                 return;
@@ -721,7 +721,7 @@ public class MinerMode extends TriggerJob {
             if (travel++ % 5 != 0) {
                 return;
             }
-            maid.swingArm(EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             world.playSound(null, at, state.getBlock().getSoundType(state, world, at, maid).getHitSound(), SoundCategory.BLOCKS, 0.5F, 0.8F);
             if (++swings < SWINGS) {
                 return;

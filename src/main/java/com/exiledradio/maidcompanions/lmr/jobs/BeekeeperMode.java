@@ -122,7 +122,7 @@ public class BeekeeperMode extends TriggerJob {
         }
         maid.maidInventory.markDirty();
         BuzzyBees.emptied(world, state, pos, smoked);
-        maid.swingArm(EnumHand.MAIN_HAND);
+        com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
         maid.addMaidExperience(1.0F);
         return true;
     }

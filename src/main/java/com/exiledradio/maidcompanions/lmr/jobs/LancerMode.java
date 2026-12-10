@@ -20,6 +20,10 @@ import javax.annotation.Nullable;
 public class LancerMode extends TriggerJob {
 
     public static final String MODE = "Lancer";
+    /** Ticks between one charge's end and the next. */
+    static final int REST = 30;
+    /** Charges started, all lancers: for tests. */
+    public static int charges;
     /** Ahead of LittleMaidReengaged's melee (6), which shares the move and look mutex. */
     static final int CHARGE_PRIORITY = 5;
 
@@ -73,6 +77,11 @@ public class LancerMode extends TriggerJob {
     static final class Charge extends EntityAIBase {
         private final LancerMode job;
         private final EntityAIBase spear;
+        /** The target she charges: LittleMaidReengaged's melee clears hers as this goal takes over from it. */
+        @Nullable
+        private EntityLivingBase locked;
+        /** No new charge before she is this old (ticks): each one starts with the spear's sound. */
+        private int restUntil;
 
         Charge(LancerMode job, EntityAIBase spear) {
             this.job = job;
@@ -82,11 +91,14 @@ public class LancerMode extends TriggerJob {
 
         @Override
         public boolean shouldExecute() {
-            return !job.owner.world.isRemote && job.working() && spear.shouldExecute();
+            return !job.owner.world.isRemote && job.working() && job.ticks() >= restUntil && spear.shouldExecute();
         }
 
         @Override
         public boolean shouldContinueExecuting() {
+            if (job.owner.getAttackTarget() == null && locked != null && locked.isEntityAlive()) {
+                job.owner.setAttackTarget(locked);
+            }
             return job.working() && spear.shouldContinueExecuting();
         }
 
@@ -97,12 +109,16 @@ public class LancerMode extends TriggerJob {
 
         @Override
         public void startExecuting() {
+            charges++;
+            locked = job.owner.getAttackTarget();
             spear.startExecuting();
         }
 
         @Override
         public void resetTask() {
             spear.resetTask();
+            locked = null;
+            restUntil = job.ticks() + REST;
         }
 
         @Override

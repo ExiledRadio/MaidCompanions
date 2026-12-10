@@ -48,8 +48,11 @@ final class SorterSelfTest implements SelfTest {
             TileEntityChest a = chest(c, empty, hasCopper ? copper : Blocks.CHEST);
             Kit.log("sorter: output A is {}", a.getClass().getName());
             TileEntityChest b = chest(c, dirt, Blocks.CHEST);
-            input.setInventorySlotContents(0, new ItemStack(Blocks.COBBLESTONE, 20));
-            input.setInventorySlotContents(1, new ItemStack(Blocks.DIRT, 5));
+            // An empty chest nearer the input than the dirt chest: dirt still goes where dirt is.
+            TileEntityChest near = chest(c, area.add(10, 0, 6), Blocks.CHEST);
+            // Dirt first: the empty chest is nearer, but the dirt chest wins.
+            input.setInventorySlotContents(0, new ItemStack(Blocks.DIRT, 5));
+            input.setInventorySlotContents(1, new ItemStack(Blocks.COBBLESTONE, 20));
             b.setInventorySlotContents(4, new ItemStack(Blocks.DIRT, 1));
 
             // Showing her the input: sneak-right-click it holding a chest.
@@ -62,17 +65,23 @@ final class SorterSelfTest implements SelfTest {
             c.ok(cancelled, "the click is hers, no chest placed");
             c.eq(in, job.input(), "the shown chest is her input");
 
+            Item cobble = Item.getItemFromBlock(Blocks.COBBLESTONE);
             int t = 0;
-            for (; t < 3000 && !(isEmpty(input) && count(a, Item.getItemFromBlock(Blocks.COBBLESTONE)) == 20
+            boolean lidUp = false;
+            for (; t < 3000 && !(isEmpty(input) && count(a, cobble) + count(near, cobble) == 20
                     && count(b, Item.getItemFromBlock(Blocks.DIRT)) == 6); t++) {
                 maid.onUpdate();
+                lidUp |= input.numPlayersUsing > 0 || b.numPlayersUsing > 0;
             }
             Kit.log("sorter: {} ticks, maid at {}, input empty {}, A cobble {} dirt {}, B dirt {} cobble {}", t, maid.getPosition(), isEmpty(input),
                     count(a, Item.getItemFromBlock(Blocks.COBBLESTONE)), count(a, Item.getItemFromBlock(Blocks.DIRT)),
                     count(b, Item.getItemFromBlock(Blocks.DIRT)), count(b, Item.getItemFromBlock(Blocks.COBBLESTONE)));
             c.ok(isEmpty(input), "she empties the input");
-            c.eq(20, count(a, Item.getItemFromBlock(Blocks.COBBLESTONE)), "cobblestone goes to the empty chest");
-            c.eq(0, count(a, Item.getItemFromBlock(Blocks.DIRT)), "no dirt in the cobblestone chest");
+            c.eq(20, count(a, cobble) + count(near, cobble), "cobblestone goes to an empty chest");
+            c.eq(0, count(a, Item.getItemFromBlock(Blocks.DIRT)) + count(near, Item.getItemFromBlock(Blocks.DIRT)),
+                    "no dirt in an empty chest while one holds dirt");
+            c.ok(lidUp, "she opens the chests she works at (their lids rise)");
+            c.eq(0, input.numPlayersUsing + b.numPlayersUsing + near.numPlayersUsing, "and closes them again");
             c.eq(6, count(b, Item.getItemFromBlock(Blocks.DIRT)), "dirt goes to the chest that holds dirt");
             c.eq(0, count(b, Item.getItemFromBlock(Blocks.COBBLESTONE)), "no cobblestone in the dirt chest");
             c.eq(0, Kit.count(maid, Item.getItemFromBlock(Blocks.COBBLESTONE)) + Kit.count(maid, Item.getItemFromBlock(Blocks.DIRT)),

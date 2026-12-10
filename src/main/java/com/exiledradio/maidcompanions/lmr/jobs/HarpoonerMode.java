@@ -40,6 +40,8 @@ import javax.annotation.Nullable;
 public class HarpoonerMode extends TriggerJob {
 
     public static final String MODE = "Harpooner";
+    /** Tridents thrown, all harpooners: for tests. */
+    public static int thrown;
     /** Ahead of LittleMaidReengaged's melee (6). */
     static final int THROW_PRIORITY = 5;
     /** Closer than this she uses melee. */
@@ -122,12 +124,13 @@ public class HarpoonerMode extends TriggerJob {
         double flat = MathHelper.sqrt(dx * dx + dz * dz);
         t.shoot(dx, dy + flat * 0.2, dz, 1.6F, 4.0F);
         owner.world.spawnEntity(t);
+        thrown++;
         // The copy must never be picked up, or every throw is a free trident. LittleMaidReengaged marks arrows near a
         // maid as pickable and has her take them, so it is removed as it lands (Harpoons).
         t.pickupStatus = EntityArrow.PickupStatus.DISALLOWED;
         t.addTag(HARPOON_TAG);
         Harpoons.flying.add(t);
-        owner.swingArm(EnumHand.MAIN_HAND);
+        com.exiledradio.maidcompanions.lmr.Maids.swing(owner);
         SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(UpdateAquatic.MOD_ID, "item.trident.throw"));
         if (sound != null) {
             owner.world.playSound(null, owner.posX, owner.posY, owner.posZ, sound, SoundCategory.NEUTRAL, 1.0F, 1.0F);
@@ -174,6 +177,9 @@ public class HarpoonerMode extends TriggerJob {
         private final EntityLittleMaid maid;
         private int cooldown;
         private int seen;
+        /** The target she throws at: LittleMaidReengaged's melee clears hers as this goal takes over from it. */
+        @Nullable
+        private EntityLivingBase locked;
 
         Throw(HarpoonerMode job) {
             this.job = job;
@@ -184,6 +190,10 @@ public class HarpoonerMode extends TriggerJob {
         @Nullable
         private EntityLivingBase target() {
             EntityLivingBase t = maid.getAttackTarget();
+            if (t == null && locked != null && locked.isEntityAlive()) {
+                maid.setAttackTarget(locked);
+                t = locked;
+            }
             return t != null && t.isEntityAlive() ? t : null;
         }
 
@@ -205,8 +215,14 @@ public class HarpoonerMode extends TriggerJob {
         }
 
         @Override
+        public void startExecuting() {
+            locked = target();
+        }
+
+        @Override
         public void resetTask() {
             seen = 0;
+            locked = null;
         }
 
         @Override

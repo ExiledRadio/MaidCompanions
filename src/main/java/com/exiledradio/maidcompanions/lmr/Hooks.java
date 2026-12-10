@@ -32,11 +32,15 @@ public final class Hooks {
         MinecraftForge.EVENT_BUS.register(follow);
         MinecraftForge.EVENT_BUS.register(quartermaster);
         MinecraftForge.EVENT_BUS.register(new FieldMedic());
+        MinecraftForge.EVENT_BUS.register(new InventorySync());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.CollectorMode.XpRedirect());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.SorterMode.Show());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.HarpoonerMode.Harpoons());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.combat.GuardStance.Events());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.maidcompanions.lmr.jobs.MinerMode.Events());
+        if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isClient()) {
+            com.exiledradio.maidcompanions.lmr.client.MaidLayers.install();
+        }
         MaidCompanions.LOGGER.info("Maid helpers ready: portal follow, quartermaster, field medic, collector, porter.");
     }
 }

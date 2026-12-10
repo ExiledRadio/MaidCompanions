@@ -147,7 +147,7 @@ public class RancherMode extends TriggerJob {
             maid.maidInventory.setInventorySlotContents(slot, ItemStack.EMPTY);
         }
         maid.maidInventory.markDirty();
-        maid.swingArm(EnumHand.MAIN_HAND);
+        com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
         if (maid.world instanceof WorldServer) {
             ((WorldServer) maid.world).spawnParticle(EnumParticleTypes.HEART, a.posX, a.posY + a.height, a.posZ, 1, 0.2, 0.2, 0.2, 0.0);
         }

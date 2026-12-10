@@ -69,7 +69,7 @@ public final class Work {
         Block block = state.getBlock();
         boolean did = block.onBlockActivated(maid.world, pos, state, avatar, EnumHand.MAIN_HAND, face, 0.5F, 0.5F, 0.5F);
         if (did) {
-            maid.swingArm(EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
         }
         return did;
     }

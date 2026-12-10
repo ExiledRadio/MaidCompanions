@@ -40,7 +40,8 @@ import javax.annotation.Nullable;
  * container holding a chest, and the nearest Sorter maid of yours within 16 blocks takes it as her input.
  *
  * <p>She takes up to 16 of the first stack in the input, walks to the nearest chest or trapped chest within 32 blocks
- * across and 8 up or down that is empty or already holds that item, stands there a moment, and puts them in. A chest
+ * across and 8 up or down that already holds that item (or, with none, the nearest empty one), opens it a moment, and
+ * puts them in. A chest
  * that takes nothing is remembered for 5 minutes (10 at most). When nothing fits she puts the rest back and rests 7
  * seconds. She never takes from a chest other than her input.
  */
@@ -183,6 +184,9 @@ public class SorterMode extends TriggerJob {
         private int wait;
         private int rest;
         private int travel;
+        /** The chest she has open (its lid up), if any. */
+        @Nullable
+        private TileEntityChest open;
 
         Sort(SorterMode job) {
             this.job = job;
@@ -207,6 +211,28 @@ public class SorterMode extends TriggerJob {
         @Override
         public void resetTask() {
             target = null;
+            close();
+        }
+
+        /** Opens the chest at {@code at} as a player would: its lid rises, with its sound. @return whether it was a chest */
+        private boolean open(BlockPos at) {
+            close();
+            TileEntity tile = maid.world.getTileEntity(at);
+            if (!(tile instanceof TileEntityChest) || tile.isInvalid()) {
+                return false;
+            }
+            open = (TileEntityChest) tile;
+            open.openInventory(maid.maidAvatar);
+            return true;
+        }
+
+        private void close() {
+            if (open != null) {
+                if (!open.isInvalid()) {
+                    open.closeInventory(maid.maidAvatar);
+                }
+                open = null;
+            }
         }
 
         @Override
@@ -232,10 +258,14 @@ public class SorterMode extends TriggerJob {
                 return;
             }
             maid.getNavigator().clearPath();
-            if (++wait < PAUSE) {
+            if (wait++ == 0 && !open(target)) {
+                maid.world.playSound(null, target, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.4F, 1.0F);
+            }
+            if (wait < PAUSE) {
                 return;
             }
             act();
+            close();
         }
 
         private void giveUp() {
@@ -256,8 +286,7 @@ public class SorterMode extends TriggerJob {
             if (h == null) {
                 return;
             }
-            maid.swingArm(EnumHand.MAIN_HAND);
-            world.playSound(null, at, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.4F, 1.0F);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             if (step == Step.TAKE) {
                 carrying = take(h);
                 if (carrying > 0) {
@@ -333,7 +362,7 @@ public class SorterMode extends TriggerJob {
             return moved;
         }
 
-        /** The nearest chest (or trapped chest) that is empty or holds what she carries, not yet tried. */
+        /** The nearest chest (or trapped chest) holding what she carries, else the nearest empty one; not yet tried. */
         @Nullable
         BlockPos findOutput() {
             World world = maid.world;
@@ -350,6 +379,8 @@ public class SorterMode extends TriggerJob {
             BlockPos at = maid.getPosition();
             BlockPos best = null;
             double bestD = Double.MAX_VALUE;
+            // A chest already holding it wins over an empty one, however near.
+            boolean bestHolds = false;
             for (int cx = (at.getX() - r) >> 4; cx <= (at.getX() + r) >> 4; cx++) {
                 for (int cz = (at.getZ() - r) >> 4; cz <= (at.getZ() + r) >> 4; cz++) {
                     if (!world.isBlockLoaded(new BlockPos(cx << 4, 64, cz << 4))) {
@@ -363,9 +394,15 @@ public class SorterMode extends TriggerJob {
                             continue;
                         }
                         double d = p.distanceSq(at);
-                        if (d < bestD && accepts(handler(world, p))) {
+                        int fit = fit(handler(world, p));
+                        if (fit == 0 || bestHolds && fit == 1) {
+                            continue;
+                        }
+                        boolean holds = fit == 2;
+                        if (holds && !bestHolds || d < bestD) {
                             best = p.toImmutable();
                             bestD = d;
+                            bestHolds = holds;
                         }
                     }
                 }
@@ -375,8 +412,13 @@ public class SorterMode extends TriggerJob {
 
         /** Empty, or already holding what she carries (with room). */
         boolean accepts(@Nullable IItemHandler h) {
+            return fit(h) > 0;
+        }
+
+        /** 2: holds what she carries, with room; 1: empty; 0: neither. */
+        int fit(@Nullable IItemHandler h) {
             if (h == null) {
-                return false;
+                return 0;
             }
             boolean empty = true;
             boolean holds = false;
@@ -389,7 +431,10 @@ public class SorterMode extends TriggerJob {
                     }
                 }
             }
-            return empty || (holds && ItemHandlerHelper.insertItemStacked(h, kind.copy(), true).isEmpty());
+            if (holds && ItemHandlerHelper.insertItemStacked(h, kind.copy(), true).isEmpty()) {
+                return 2;
+            }
+            return empty ? 1 : 0;
         }
     }
 }

@@ -37,4 +37,13 @@ public final class Maids {
     public static boolean isContractFood(ItemStack stack) {
         return LMRConfig.isCfgSugarItemStack(stack) || LMRConfig.isCfgCakeItemStack(stack);
     }
+
+    /**
+     * Her arm swing, as players see it. LittleMaidReengaged replays a maid's own swing state on the client each tick, so
+     * the vanilla {@code swingArm} never shows there; its own swing does, and is sent to players. Her attack cooldown is
+     * kept as it is.
+     */
+    public static void swing(EntityLittleMaid maid) {
+        maid.setSwing(maid.getSwingStatusDominant().attackTime, firis.lmlib.api.constant.EnumSound.NULL, true);
+    }
 }

@@ -51,6 +51,8 @@ final class LancerSelfTest implements SelfTest {
             int t = 0;
             for (; t < 1200 && husk.isEntityAlive() && !hitWhileCharging; t++) {
                 float before = husk.getHealth();
+                // Time passes, as it would between ticks: the spear spaces its hits on one target by world time.
+                c.world.getWorldInfo().setWorldTotalTime(c.world.getTotalWorldTime() + 1);
                 maid.onUpdate();
                 boolean charging = maid.isHandActive() && maid.getActiveItemStack().getItem() == spear;
                 raised |= charging;

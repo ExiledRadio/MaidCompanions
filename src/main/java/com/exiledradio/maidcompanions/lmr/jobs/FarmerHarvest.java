@@ -165,7 +165,7 @@ public final class FarmerHarvest extends BlockWorkAI {
         for (ItemStack drop : drops) {
             Work.give(maid, drop);
         }
-        maid.swingArm(net.minecraft.util.EnumHand.MAIN_HAND);
+        com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
         maid.addMaidExperience(0.5F);
         return true;
     }

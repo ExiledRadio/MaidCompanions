@@ -161,7 +161,7 @@ public class StorageDepositAI extends EntityAIBase {
         }
         if (moved > 0) {
             maid.maidInventory.markDirty();
-            maid.swingArm(net.minecraft.util.EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             if (tile != null) {
                 tile.markDirty();
             }

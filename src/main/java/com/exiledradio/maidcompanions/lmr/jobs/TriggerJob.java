@@ -50,6 +50,19 @@ public abstract class TriggerJob extends EntityModeBase {
     }
 
     /** Whether she is in this job, contracted and not told to wait. */
+    /** Her ticks since this job was made: counted here, as the world counts an entity's own age outside {@code onUpdate}. */
+    private int ticks;
+
+    @Override
+    public void onUpdate(String mode) {
+        super.onUpdate(mode);
+        ticks++;
+    }
+
+    public final int ticks() {
+        return ticks;
+    }
+
     protected final boolean working() {
         return mode.equals(owner.getMaidModeString()) && owner.isContractEX() && !owner.isMaidWaitEx();
     }

@@ -74,7 +74,7 @@ public final class Quartermaster {
                     total += given;
                     stack.grow(given);
                     player.inventory.markDirty();
-                    maid.swingArm(net.minecraft.util.EnumHand.MAIN_HAND);
+                    com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
                     player.world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_ITEM_PICKUP,
                             SoundCategory.PLAYERS, 0.2F, ((player.getRNG().nextFloat() - player.getRNG().nextFloat()) * 0.7F + 1.0F) * 2.0F);
                     if (ModConfig.quartermaster.message) {

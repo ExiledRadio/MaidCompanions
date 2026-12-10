@@ -80,7 +80,7 @@ Without Trails & Tales Backport the job doesn't exist.
 
 Put a chest in her hand slot (a chest, trapped chest, or a Tricky Trials copper chest). She becomes a Sorter. Then show her where to take from: hold a chest yourself, sneak, and right-click the container she should empty. Your nearest Sorter maid within 16 blocks takes it as her input, and the action bar says so.
 
-She takes up to 16 of the first stack in the input and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that is empty or already holds that item. Copper chests count. A chest with no room is skipped for 5 minutes. When nothing fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
+She takes up to 16 of the first stack in the input and carries it to the nearest chest within 32 blocks (`sorter.range`), 8 up or down, that already holds that item, or, if none does, the nearest empty one. She opens each chest she works at, lid and all. Copper chests count. A chest with no room is skipped for 5 minutes. When nothing fits, she puts the items back and waits a few seconds. She only takes from her input, never from other chests, and she doesn't pick up drops while sorting. She remembers her input across saves.
 
 ## Lancer (job, Tricky Trials Backport)
 
@@ -96,7 +96,7 @@ Without Update Aquatic Backport the job doesn't exist.
 
 ## Guard (stance)
 
-Put a shield in her offhand while she has a fighting job: Fencer, Bloodsucker, Archer, Lancer or Harpooner. She stands guard. A hit from in front of her lands on the shield instead, as it would on a player's: the shield wears and the attacker is pushed back. A hit from behind gets through, and an axe can knock the shield aside for 5 seconds. She goes for whoever hurts you and whatever you hit. When a fight would take her more than 8 blocks from you (`guard.leash`), she drops it and comes back. In freedom mode there is no leash.
+Put a shield in her offhand while she has a fighting job: Fencer, Bloodsucker, Archer, Lancer or Harpooner. She stands guard. She carries it upright at her side. A hit from in front of her lands on the shield instead, as it would on a player's: the shield wears and the attacker is pushed back. A hit from behind gets through, and an axe can knock the shield aside for 5 seconds. She goes for whoever hurts you and whatever you hit. When a fight would take her more than 8 blocks from you (`guard.leash`), she drops it and comes back. In freedom mode there is no leash.
 
 Without a fighting job (a Sorter, a Farmer), a shield does nothing.
 
@@ -118,7 +118,7 @@ She never breaks a block that touches water or lava. A branch ends there, and th
 
 ## Merchant (job)
 
-Put emeralds in her hand slot. She becomes a Merchant and sells what she carries to villagers within 16 blocks (near you while she follows you, near her home in freedom mode). She takes any offer that buys an item she has for emeralds, one trade a second, the same trade you would make. The villager's limits apply: uses run out, it restocks, and it gains experience (Village & Pillage villagers too). She keeps the emeralds.
+Put emeralds in her hand slot. She becomes a Merchant and sells what she carries to villagers within 16 blocks (near you while she follows you, near her home in freedom mode). She takes any offer that buys an item she has for emeralds, one trade a second, the same trade you would make. The villager's limits apply: uses run out, it restocks, and it gains experience (Village & Pillage villagers too). She keeps the emeralds, and the experience the villager lets out on a trade goes to her.
 
 She never sells her sugar or cake, anything in her hands or armor, or the items you list in `merchant.keep`. She doesn't pick up drops while she is a Merchant.
 

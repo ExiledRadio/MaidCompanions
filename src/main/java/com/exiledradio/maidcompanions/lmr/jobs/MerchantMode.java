@@ -125,10 +125,61 @@ public class MerchantMode extends TriggerJob {
             }
         }
         villager.useRecipe(r);
+        if (villager instanceof net.minecraft.entity.Entity) {
+            lastBuyer = (net.minecraft.entity.Entity) villager;
+            sweepUntil = ticks() + SWEEP_TICKS;
+        }
+        takeTradeXp(villager);
         Work.give(owner, r.getItemToSell().copy());
         owner.maidInventory.markDirty();
         owner.addMaidExperience(0.5F);
     }
+
+    /**
+     * The green orbs a villager lets out on a trade are the trader's: hers, not loose for whoever walks by. They become her
+     * experience, as an orb touching her would.
+     */
+    void takeTradeXp(IMerchant villager) {
+        if (!(villager instanceof net.minecraft.entity.Entity)) {
+            return;
+        }
+        net.minecraft.entity.Entity v = (net.minecraft.entity.Entity) villager;
+        int xp = 0;
+        for (net.minecraft.entity.item.EntityXPOrb orb : v.world.getEntitiesWithinAABB(net.minecraft.entity.item.EntityXPOrb.class,
+                v.getEntityBoundingBox().grow(0.5))) {
+            if (orb.ticksExisted <= SWEEP_TICKS && !orb.isDead) {
+                xp += orb.getXpValue();
+                orb.setDead();
+            }
+        }
+        if (xp > 0) {
+            tradeXp += xp;
+            owner.addMaidExperience(xp);
+            owner.playSound(net.minecraft.init.SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.1F, 0.5F * ((owner.getRNG().nextFloat()
+                    - owner.getRNG().nextFloat()) * 0.7F + 1.8F));
+        }
+    }
+
+    /** Orbs can follow a trade by a tick or two (a villager's level-up bonus): she takes them that long after. */
+    static final int SWEEP_TICKS = 5;
+    @Nullable
+    private net.minecraft.entity.Entity lastBuyer;
+    private int sweepUntil;
+
+    @Override
+    public void onUpdate(String mode) {
+        super.onUpdate(mode);
+        if (lastBuyer != null && !owner.world.isRemote) {
+            if (ticks() > sweepUntil || !lastBuyer.isEntityAlive()) {
+                lastBuyer = null;
+            } else {
+                takeTradeXp((IMerchant) lastBuyer);
+            }
+        }
+    }
+
+    /** Trade experience taken, all merchants: for tests. */
+    public static int tradeXp;
 
     /** Finds a villager with an offer for her goods, walks over, and sells, one trade a second. */
     static final class Trade extends EntityAIBase {
@@ -217,7 +268,7 @@ public class MerchantMode extends TriggerJob {
                 villager = null;
                 return;
             }
-            maid.swingArm(net.minecraft.util.EnumHand.MAIN_HAND);
+            com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
             job.sell(m, r);
         }
     }

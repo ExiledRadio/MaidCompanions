@@ -53,6 +53,7 @@ final class MerchantSelfTest implements SelfTest {
             offers.add(wheat);
             net.minecraftforge.fml.common.ObfuscationReflectionHelper.setPrivateValue(EntityVillager.class, villager, offers, "field_70963_i");
             int emeralds = emeralds(maid);
+            int xp0 = com.exiledradio.maidcompanions.lmr.jobs.MerchantMode.tradeXp;
 
             int t = 0;
             for (; t < 1500 && Kit.count(maid, Items.WHEAT) > 5; t++) {
@@ -60,10 +61,18 @@ final class MerchantSelfTest implements SelfTest {
             }
             Kit.log("merchant: {} ticks, wheat {}, emeralds {}, sugar {}, uses {}, maid at {}", t, Kit.count(maid, Items.WHEAT),
                     emeralds(maid) - emeralds, Kit.count(maid, Items.SUGAR), wheat.getToolUses(), maid.getPosition());
+            // A few ticks more: orbs can follow a trade by a tick.
+            for (int i = 0; i < 3; i++) {
+                maid.onUpdate();
+            }
             c.eq(5, Kit.count(maid, Items.WHEAT), "she sells 40 of her 45 wheat");
             c.eq(2, emeralds(maid) - emeralds, "for 2 emeralds");
             c.eq(2, wheat.getToolUses(), "the villager counts both trades");
             c.eq(sugar, Kit.count(maid, Items.SUGAR), "she never sells her sugar");
+            c.ok(com.exiledradio.maidcompanions.lmr.jobs.MerchantMode.tradeXp > xp0, "the trades' experience orbs are hers");
+            c.eq(0, c.world.getEntitiesWithinAABB(net.minecraft.entity.item.EntityXPOrb.class, villager.getEntityBoundingBox().grow(3),
+                    o -> !o.isDead).size(),
+                    "no orbs left lying by the villager");
             villager.setDead();
             maid.setDead();
         } finally {
