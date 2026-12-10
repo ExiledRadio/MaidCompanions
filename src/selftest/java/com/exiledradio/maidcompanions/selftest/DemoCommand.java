@@ -22,6 +22,21 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
 
+import com.exiledradio.maidcompanions.lmr.combat.GuardStance;
+import com.exiledradio.maidcompanions.lmr.jobs.MinerMode;
+import com.exiledradio.maidcompanions.lmr.jobs.SorterMode;
+
+import net.blacklab.lmr.entity.littlemaid.mode.EntityModeBase;
+import net.minecraft.block.Block;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.village.MerchantRecipe;
+import net.minecraft.village.MerchantRecipeList;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,12 +44,19 @@ import javax.annotation.Nullable;
 
 /**
  * {@code /maiddemo <job>}: a maid, already contracted to the player who runs it (or the player a command block's
- * {@code execute @p} names), dressed and stocked for one job. Jobs: fencer, archer, medic, quartermaster, collector,
- * porter. Also {@code hurt} (hurts, starves and poisons you, for the medic) and {@code clear} (sends your maids away).
+ * {@code execute @p} names), dressed and stocked for one job. Following jobs: fencer, archer, medic, quartermaster,
+ * collector, lancer, harpooner, guard. Station jobs work on their own (freedom mode) where the command points: porter,
+ * patrol, harvester, rancher, beekeeper, archaeologist, sorter, merchant, miner; each readies its station's blocks
+ * within 10 blocks (fills hives with honey, puts finds in suspicious sand, takes a trapped chest as the sorter's input,
+ * gives a villager wheat and carrot offers, starts the miner's strip mine south). Also {@code hurt} (hurts, starves
+ * and poisons you, for the medic) and {@code clear} (sends your maids away).
  */
 public final class DemoCommand extends CommandBase {
 
-    static final List<String> JOBS = Arrays.asList("fencer", "archer", "medic", "quartermaster", "collector", "porter", "hurt", "clear");
+    static final List<String> JOBS = Arrays.asList("fencer", "archer", "medic", "quartermaster", "collector", "porter",
+            "lancer", "harpooner", "guard", "patrol", "harvester", "rancher", "beekeeper", "archaeologist", "sorter", "merchant",
+            "miner", "hurt", "clear");
+    static final int STATION = 10;
 
     @Override
     public String getName() {
@@ -43,7 +65,7 @@ public final class DemoCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/maiddemo <fencer|archer|medic|quartermaster|collector|porter|hurt|clear>";
+        return "/maiddemo <" + String.join("|", JOBS) + ">";
     }
 
     @Override
@@ -86,10 +108,12 @@ public final class DemoCommand extends CommandBase {
             return;
         }
         EntityLittleMaid maid = new EntityLittleMaid(player.world);
-        double a = player.getRNG().nextDouble() * Math.PI * 2;
-        // Where the command points: the player, or an execute's coordinates.
+        // Where the command points: the player, or an execute's coordinates (a station: exactly there).
         net.minecraft.util.math.Vec3d at = sender.getPositionVector();
-        maid.setLocationAndAngles(at.x + Math.cos(a) * 1.5, at.y, at.z + Math.sin(a) * 1.5, player.rotationYaw, 0);
+        boolean station = STATIONS.contains(job);
+        double a = player.getRNG().nextDouble() * Math.PI * 2;
+        double r = station ? 0.0 : 1.5;
+        maid.setLocationAndAngles(at.x + Math.cos(a) * r, at.y, at.z + Math.sin(a) * r, player.rotationYaw, 0);
         player.world.spawnEntity(maid);
         maid.setFirstContract(player);
         maid.setMaidWait(false);
@@ -97,7 +121,9 @@ public final class DemoCommand extends CommandBase {
         int slot = 0;
         maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.SUGAR, 32));
         ItemStack hand;
+        ItemStack offhand = ItemStack.EMPTY;
         String label;
+        BlockPos here = new BlockPos(at);
         switch (job) {
             case "fencer": {
                 Item mace = Registries.item("trickytrialsbackport:mace");
@@ -141,6 +167,74 @@ public final class DemoCommand extends CommandBase {
                 label = "Collector";
                 break;
             }
+            case "lancer": {
+                Item spear = Registries.item("trickytrialsbackport:iron_spear");
+                hand = new ItemStack(spear != null ? spear : Items.IRON_SWORD);
+                label = spear != null ? "Lancer" : "Fencer (no Tricky Trials)";
+                break;
+            }
+            case "harpooner": {
+                Item trident = Registries.item("updateaquaticbackport:trident");
+                hand = new ItemStack(trident != null ? trident : Items.BOW);
+                label = trident != null ? "Harpooner" : "Archer (no Update Aquatic)";
+                if (trident == null) {
+                    maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.ARROW, 64));
+                }
+                break;
+            }
+            case "guard":
+                hand = new ItemStack(Items.IRON_SWORD);
+                offhand = new ItemStack(Items.SHIELD);
+                label = "Guard";
+                break;
+            case "patrol":
+                hand = new ItemStack(Items.IRON_SWORD);
+                offhand = new ItemStack(Items.BANNER, 1, 1);
+                label = "Patrol";
+                break;
+            case "harvester":
+                hand = new ItemStack(Items.IRON_HOE);
+                label = "Harvester";
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.WHEAT_SEEDS, 32));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.NETHER_WART, 16));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.DYE, 16, 3));
+                break;
+            case "rancher":
+                hand = new ItemStack(Items.LEAD);
+                label = "Rancher";
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.WHEAT, 64));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.WHEAT_SEEDS, 64));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.CARROT, 64));
+                break;
+            case "beekeeper":
+                hand = new ItemStack(Items.GLASS_BOTTLE, 16);
+                label = "Beekeeper";
+                fillHives(player.world, here);
+                break;
+            case "archaeologist": {
+                Item brush = Registries.item("trailsandtalesbackport:brush");
+                hand = brush != null ? new ItemStack(brush) : ItemStack.EMPTY;
+                label = "Archaeologist";
+                bury(player.world, here);
+                break;
+            }
+            case "sorter":
+                hand = new ItemStack(Blocks.CHEST);
+                label = "Sorter";
+                break;
+            case "merchant":
+                hand = new ItemStack(Items.EMERALD);
+                label = "Merchant";
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.WHEAT, 64));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.WHEAT, 64));
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.CARROT, 64));
+                offers(player.world, here);
+                break;
+            case "miner":
+                hand = new ItemStack(Items.DIAMOND_PICKAXE);
+                label = "Miner";
+                maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Blocks.TORCH, 64));
+                break;
             default: // porter
                 // Empty hands: an escort working on her own around this spot.
                 hand = ItemStack.EMPTY;
@@ -148,7 +242,6 @@ public final class DemoCommand extends CommandBase {
                 for (; slot < InventoryLittleMaid.maxInventorySize; slot++) {
                     maid.maidInventory.setInventorySlotContents(slot, new ItemStack(Blocks.COBBLESTONE, 64));
                 }
-                maid.setFreedom(true);
                 break;
         }
         // Diamond armor, so a demo maid outlasts a wave (a bare maid has 20 health and no armor).
@@ -157,10 +250,85 @@ public final class DemoCommand extends CommandBase {
         maid.setItemStackToSlot(net.minecraft.inventory.EntityEquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
         maid.setItemStackToSlot(net.minecraft.inventory.EntityEquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
         maid.maidInventory.setInventorySlotContents(InventoryLittleMaid.handInventoryOffset, hand);
+        maid.maidInventory.setInventorySlotContents(GuardStance.OFFHAND_SLOT, offhand);
         maid.maidInventory.markDirty();
         maid.setCustomNameTag(label);
         maid.setAlwaysRenderNameTag(true);
-        say(player, label + " is ready and contracted to you.");
+        if (station) {
+            // Her job comes from her hand on her next updates; a station job needs it now, to work on its own.
+            for (int i = 0; i < 40; i++) {
+                maid.onUpdate();
+            }
+            maid.setLocationAndAngles(at.x, at.y, at.z, player.rotationYaw, 0);
+            maid.setFreedom(true);
+            EntityModeBase mode = maid.jobController.getActiveModeClass();
+            if (mode instanceof SorterMode) {
+                BlockPos input = find(player.world, here, Blocks.TRAPPED_CHEST);
+                ((SorterMode) mode).setInput(input);
+            } else if (mode instanceof MinerMode) {
+                ((MinerMode) mode).strip(new BlockPos(maid), EnumFacing.SOUTH);
+            }
+        }
+        say(player, label + " is ready and contracted to you" + (station ? ", working here on her own (" + maid.getMaidModeString() + ")." : "."));
+    }
+
+    static final List<String> STATIONS = Arrays.asList("porter", "patrol", "harvester", "rancher", "beekeeper", "archaeologist",
+            "sorter", "merchant", "miner");
+
+    private static Iterable<BlockPos> around(BlockPos at) {
+        return BlockPos.getAllInBox(at.add(-STATION, -4, -STATION), at.add(STATION, 6, STATION));
+    }
+
+    @Nullable
+    private static BlockPos find(World world, BlockPos at, Block block) {
+        for (BlockPos p : around(at)) {
+            if (world.getBlockState(p).getBlock() == block) {
+                return p.toImmutable();
+            }
+        }
+        return null;
+    }
+
+    /** Every beehive near: full of honey. */
+    private static void fillHives(World world, BlockPos at) {
+        for (BlockPos p : around(at)) {
+            TileEntity te = world.getTileEntity(p);
+            if (te == null) {
+                continue;
+            }
+            try {
+                te.getClass().getMethod("setHoneyLevel", int.class).invoke(te, 5);
+            } catch (ReflectiveOperationException ignored) {
+                // not a hive
+            }
+        }
+    }
+
+    /** Every suspicious block near: something to find in it. */
+    private static void bury(World world, BlockPos at) {
+        Item[] finds = {Items.DIAMOND, Items.EMERALD, Items.GOLD_INGOT, Items.IRON_INGOT, Items.BONE, Items.GOLD_NUGGET};
+        int i = 0;
+        for (BlockPos p : around(at)) {
+            TileEntity te = world.getTileEntity(p);
+            if (te == null) {
+                continue;
+            }
+            try {
+                te.getClass().getMethod("setItem", ItemStack.class).invoke(te, new ItemStack(finds[i++ % finds.length]));
+            } catch (ReflectiveOperationException ignored) {
+                // not suspicious sand
+            }
+        }
+    }
+
+    /** The villagers near buy wheat and carrots for emeralds, many times over. */
+    private static void offers(World world, BlockPos at) {
+        for (EntityVillager v : world.getEntitiesWithinAABB(EntityVillager.class, new AxisAlignedBB(at).grow(STATION))) {
+            MerchantRecipeList list = new MerchantRecipeList();
+            list.add(new MerchantRecipe(new ItemStack(Items.WHEAT, 20), ItemStack.EMPTY, new ItemStack(Items.EMERALD), 0, 999));
+            list.add(new MerchantRecipe(new ItemStack(Items.CARROT, 22), ItemStack.EMPTY, new ItemStack(Items.EMERALD), 0, 999));
+            ObfuscationReflectionHelper.setPrivateValue(EntityVillager.class, v, list, "field_70963_i");
+        }
     }
 
     private static void say(EntityPlayer player, String text) {

@@ -58,6 +58,8 @@ public final class SelfTestRunner {
                 new MinerSelfTest(),
                 new StripMineSelfTest(),
                 new MerchantSelfTest(),
+                new DemoBuild(),
+                new DemoSelfTest(),
         };
     }
 
@@ -74,7 +76,7 @@ public final class SelfTestRunner {
             check.ok(true, "LittleMaidReengaged not installed: nothing to test");
         } else {
             for (SelfTest test : tests()) {
-                if (this.wanted.contains("all") || this.wanted.contains(test.name())) {
+                if (this.wanted.contains("all") && !test.name().startsWith("demo") || this.wanted.contains(test.name())) {
                     check.section(test.name());
                     try {
                         test.run(check);

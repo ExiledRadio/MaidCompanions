@@ -36,3 +36,13 @@ Before a release: `python -I tools/sideonly_scan.py --srg <mcp_stable/39 dir> <f
 ## Languages
 
 18 languages through the backport family's tool: `python -I tools/lang/build_langs.py` (`config`, `todo`, `build`, `snapshot`; its header explains). English is `src/main/resources/assets/maidcompanions/lang/en_us.lang`; the config tooltips at its end are generated from `ModConfig` by `config`. Our translations are in `tools/lang/translations/`.
+
+## Demo world
+
+A `-Pselftest` jar also has `/maiddemo <job>`, which gives you a maid already set up for one job. The demo world's functions come from `Workspaces/MaidCompanionsDemo/make_functions.py`. To build the world:
+
+1. Make an empty world folder with `data/functions` in it, and run `make_functions.py <that folder>/data/functions`.
+2. Start a server on that world with `-Dmaidcompanions.selftest=demobuild`. It loads the area's chunks and runs `function maid:build`.
+3. Run `-Dmaidcompanions.selftest=demo` on a copy of the world. It presses every button and checks that each maid does her job.
+
+Both run only when you name them; `all` skips them.
