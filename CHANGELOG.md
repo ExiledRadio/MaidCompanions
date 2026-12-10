@@ -13,6 +13,7 @@
 - **Patrol** stance: a banner in a fighting maid's offhand, in freedom mode. She walks a loop around her home, pausing at each point, and fights what she meets.
 - **Miner** job: a pickaxe in her hand. Break into an ore while she follows you and she mines the rest of the vein, takes the drops, and lights the dark with torches from her inventory.
 - **Merchant** job: emeralds in her hand. She sells what she carries to the villagers nearby through their own offers, as a player would, and keeps the emeralds. She never sells her sugar, cake, or what you list in the config.
+- **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
 
 ### 1.0.1
 

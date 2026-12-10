@@ -86,6 +86,33 @@ final class CollectorSelfTest implements SelfTest {
         maid.setDead();
     }
 
+    /**
+     * On snowy ground: LittleMaidReengaged's own collecting looks from her feet, so the snow layer she stands in hides
+     * every drop from it. Her own fetching still takes her to the drop.
+     */
+    private void snow(Check c, EntityPlayerMP master, BlockPos area) {
+        master.setPosition(area.getX() + 7.5, 100, area.getZ() + 18.5);
+        c.fill(area.add(4, 0, 16), area.add(20, 0, 30), Blocks.SNOW_LAYER.getDefaultState());
+        EntityLittleMaid maid = Kit.maid(c, master, area.getX() + 8.5, 100, area.getZ() + 20.5);
+        Kit.hand(maid, new ItemStack(Blocks.HOPPER), 40);
+        EntityItem drop = new EntityItem(c.world, area.getX() + 14.5, 100.3, area.getZ() + 25.5, new ItemStack(Items.FLINT, 4));
+        drop.setDefaultPickupDelay();
+        c.world.spawnEntity(drop);
+        for (int t = 0; t < 20; t++) {
+            drop.onUpdate();
+        }
+        c.ok(c.world.getBlockState(maid.getPosition()).getBlock() == Blocks.SNOW_LAYER && !maid.aiCollectItem.canEntityItemBeSeen(drop),
+                "standing in snow, LittleMaidReengaged's own collecting can't see the drop");
+        for (int t = 0; t < 400 && Kit.count(maid, Items.FLINT) == 0; t++) {
+            maid.onUpdate();
+            drop.onUpdate();
+        }
+        Kit.log("collector snow: maid at {}, drop at {} dead {} ground {}", maid.getPosition(), drop.getPosition(), drop.isDead, drop.onGround);
+        c.eq(4, Kit.count(maid, Items.FLINT), "on snow she still walks to the flint and takes it");
+        maid.setDead();
+        c.fill(area.add(4, 0, 16), area.add(20, 0, 30), Blocks.AIR.getDefaultState());
+    }
+
     @Override
     public void run(Check c) throws Exception {
         BlockPos area = c.area();
@@ -132,6 +159,7 @@ final class CollectorSelfTest implements SelfTest {
             c.ok(touching.isDead, "an orb touching her is taken");
             c.eq(before2 + 5, master.experienceTotal, "and its experience goes to her master, not her fake player");
             maid.setDead();
+            snow(c, master, area);
             bundles(c, master, area);
             c.ok(Items.DIAMOND != null, "done");
         } finally {

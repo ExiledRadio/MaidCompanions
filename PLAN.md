@@ -8,7 +8,7 @@ Written 2026-11-30.
 
 **Phase 1 is committed locally as 1.0.0 and 1.0.1 (every bundle makes a Collector). Phase 2, all 11 professions (section 7), is built and committed locally, one commit each, toward 1.1.0; the version number is not bumped yet. Nothing is pushed or released.**
 
-- **Phase 2 done (2026-12-09):** Harvester, Rancher, Beekeeper, Archaeologist, Sorter, Lancer, Harpooner, Guard, Patrol, Miner, Merchant. Self-tests: dev all suites 128/0; latest rig all suites 176/1, the one failure being the known UA Collector issue below. Not play-tested in a client yet.
+- **Phase 2 done (2026-12-09):** Harvester, Rancher, Beekeeper, Archaeologist, Sorter, Lancer, Harpooner, Guard, Patrol, Miner, Merchant. Self-tests: dev all suites 128/0; latest rig all suites 176/1, the one failure being the Collector snow issue below (fixed: 179/0). Not play-tested in a client yet.
 - **Phase 2 findings:**
   - Her avatar has no network connection, so `PlayerInteractionManager.tryHarvestBlock` NPEs in Forge's break hook. The Miner runs vanilla's harvest steps itself.
   - LMR's maid update marks every arrow near her as pickable and has her avatar touch it. The Harpooner's thrown trident copies are therefore tagged and removed as they land.
@@ -17,7 +17,7 @@ Written 2026-11-30.
   - Tricky Trials 1.3.1 logs a NoSuchFieldException (`LoomPatterns.arrangeLoom`, field `ORDER`) against V&P 2.9.2's loom at startup. It's not ours; worth telling the TT side.
 - **Second rig, from 2026-12-09:** `G:/VBPTest/maidcompanions-latest` (port 25974) runs the current family set: Core 1.8.1, Buzzy Bees 1.4.2, C&C 1.4.4, T&T 1.2.1, TT 1.3.1, UA 1.5.1 and V&P 2.9.2, plus LMR and Fluidlogged API. The old rig keeps Core 1.5.1, TT 1.1.2 and V&P 2.8.1.
 - **Found on the new rig (Phase 1, not yet fixed):**
-  - **Update Aquatic 1.5.1 breaks the Collector:** she never walks to drops. Bisected to UA alone (Core alone passes). The block jobs, which walk through our own goals, are fine with UA. Suspect LMR's own item-collect path; not investigated yet.
+  - **Fixed (2026-12-10): "UA breaks the Collector" was snow.** LittleMaidReengaged's collect task only starts if a ray from her *feet* to the drop's block corner is clear, so a snow layer at her feet hides every drop (other thin blocks at her feet may too; untested). With UA the rig's test area is a cold biome and gets snow on the floor; UA's code is not involved. The Collector now has its own fetch task (priority 23, looks from her eyes). Selftest `collector` has a snowy-floor case. Rig all suites 179/0. The same LMR check also stops sugar pickup on snow in every other job; that's LMR's code, untouched.
   - **Core 1.8.0's "P134-packet" patch** (`SPacketEntityEffect`) throws a VerifyError the first time an effect packet is built (the medic suite). Core 1.8.1 doesn't have this problem.
 
 - In the add-on: the mace and crossbow (moved), follow through portals and teleports, Quartermaster, the Collector job, Porter to any storage, and Field medic.

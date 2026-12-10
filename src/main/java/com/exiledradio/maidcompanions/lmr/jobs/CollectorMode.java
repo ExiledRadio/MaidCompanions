@@ -69,6 +69,117 @@ public class CollectorMode extends EntityModeBase {
     @Override
     public void addEntityMode(EntityAITasks defaultMove, EntityAITasks defaultTargeting) {
         owner.addMaidMode(MODE, new EntityAITasks[] {defaultMove, defaultTargeting});
+        // Right after LittleMaidReengaged's own collecting (22), before following (31).
+        defaultMove.addTask(23, new Fetch(owner));
+    }
+
+    /**
+     * Walks to drops that LittleMaidReengaged's own collecting won't go for. Its line-of-sight check is a ray from her
+     * feet to the drop's block corner, so a snow layer she stands in (any snowy biome) hides every drop from it. This
+     * one looks from her eyes to the drop and takes the nearest. Her body picks the drop up as usual.
+     */
+    static final class Fetch extends net.minecraft.entity.ai.EntityAIBase {
+        static final double RANGE_XZ = 8.0;
+        static final double RANGE_Y = 2.0;
+        static final double KEEP_SQ = 10.0 * 10.0;
+        /** Give up on a drop after this many ticks without getting closer. */
+        static final int STUCK = 60;
+
+        private final EntityLittleMaid maid;
+        private net.minecraft.entity.item.EntityItem target;
+        private double best;
+        private int stuck;
+        private int cooldown;
+
+        Fetch(EntityLittleMaid maid) {
+            this.maid = maid;
+            setMutexBits(3);
+        }
+
+        private boolean active() {
+            return MODE.equals(maid.getMaidModeString()) && !maid.isMaidWaitEx() && maid.maidInventory.getFirstEmptyStack() > -1;
+        }
+
+        @Override
+        public boolean shouldExecute() {
+            if (--cooldown > 0 || maid.world.isRemote || !active()) {
+                return false;
+            }
+            cooldown = 5;
+            target = nearest(maid);
+            return target != null;
+        }
+
+        @Override
+        public void startExecuting() {
+            best = maid.getDistanceSq(target);
+            stuck = 0;
+            maid.getNavigator().tryMoveToXYZ(target.posX, target.posY, target.posZ, 1.0);
+        }
+
+        @Override
+        public boolean shouldContinueExecuting() {
+            return target != null && !target.isDead && active() && stuck < STUCK && maid.getDistanceSq(target) < KEEP_SQ;
+        }
+
+        @Override
+        public void updateTask() {
+            maid.getLookHelper().setLookPositionWithEntity(target, 30.0F, maid.getVerticalFaceSpeed());
+            double d = maid.getDistanceSq(target);
+            if (d < best - 0.01) {
+                best = d;
+                stuck = 0;
+            } else {
+                stuck++;
+            }
+            if (maid.getNavigator().noPath()) {
+                maid.getNavigator().tryMoveToXYZ(target.posX, target.posY, target.posZ, 1.0);
+            }
+        }
+
+        @Override
+        public void resetTask() {
+            target = null;
+            maid.getNavigator().clearPath();
+            cooldown = 20;
+        }
+
+        /** The nearest drop she can see and take, as LittleMaidReengaged's own collecting picks them, or null. */
+        @javax.annotation.Nullable
+        static net.minecraft.entity.item.EntityItem nearest(EntityLittleMaid maid) {
+            EntityPlayer master = maid.getMaidMasterEntity();
+            net.minecraft.entity.item.EntityItem found = null;
+            double best = Double.MAX_VALUE;
+            for (net.minecraft.entity.item.EntityItem ei : maid.world.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class,
+                    maid.getEntityBoundingBox().grow(RANGE_XZ, RANGE_Y, RANGE_XZ))) {
+                if (ei.isDead || !ei.onGround || ei.cannotPickup() || ei.isBurning() || ei.getItem().isEmpty()) {
+                    continue;
+                }
+                // Not what her master is about to pick up: LittleMaidReengaged's rule, a spot 2 blocks ahead of him.
+                if (master != null) {
+                    float yaw = master.rotationYaw * (float) (Math.PI / 180.0);
+                    if (master.getDistanceSq(ei.posX + net.minecraft.util.math.MathHelper.sin(yaw) * 2.0, ei.posY,
+                            ei.posZ - net.minecraft.util.math.MathHelper.cos(yaw) * 2.0) <= 7.5) {
+                        continue;
+                    }
+                }
+                double d = maid.getDistanceSq(ei);
+                if (d >= best || !seen(maid, ei)) {
+                    continue;
+                }
+                best = d;
+                found = ei;
+            }
+            return found;
+        }
+
+        /** A clear line from her eyes to just above the drop. Blocks without a collision box (plants) don't block it. */
+        static boolean seen(EntityLittleMaid maid, net.minecraft.entity.Entity e) {
+            Vec3d from = new Vec3d(maid.posX, maid.posY + maid.getEyeHeight(), maid.posZ);
+            Vec3d to = new Vec3d(e.posX, e.posY + 0.25, e.posZ);
+            net.minecraft.util.math.RayTraceResult hit = maid.world.rayTraceBlocks(from, to, false, true, false);
+            return hit == null || hit.typeOfHit != net.minecraft.util.math.RayTraceResult.Type.BLOCK;
+        }
     }
 
     @Override
