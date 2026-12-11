@@ -4,6 +4,8 @@ For players and pack makers. Every helper works with LittleMaidReengaged FirisPa
 
 A maid is **following** you when she is contracted to you, not waiting (sitting), and not in freedom mode. A maid in **freedom** mode works on her own around her home spot.
 
+To switch freedom mode on or off, right-click her with a feather. She shows hearts when it goes on and smoke when it goes off. Her home spot is wherever she stands at the moment it goes on. To move her home, feather her off, walk her to the new spot, and feather her on again. Every station job (Harvester, Rancher, Beekeeper, Archaeologist, Sorter, Miner, Merchant, Patrol, and the maids a Porter fetches from) works around that spot.
+
 ## Follow
 
 Maids following you within 16 blocks (`follow.range`) go with you when you change dimension: Nether portals, End portals (`follow.end`), commands, other mods' teleporters. They arrive next to you with their job, contract and inventory.
@@ -104,7 +106,7 @@ Without a fighting job (a Sorter, a Farmer), a shield does nothing.
 
 ## Patrol (stance)
 
-Put a banner in her offhand while she has a fighting job, and set her to freedom mode. She patrols a loop of 8 points around her home, 12 blocks out (`patrol.radius`, always 2 blocks inside her home distance). She pauses at each point to look around. When a hostile comes near, she fights it as usual, then goes back to the loop. A point she can't reach is skipped that round.
+Put a banner in her offhand while she has a fighting job (Fencer, Bloodsucker, Archer, Lancer or Harpooner). Walk her to the middle of the area to guard and right-click her with a feather: freedom mode goes on and that spot becomes her home. She patrols a loop of 8 points around her home, 12 blocks out (`patrol.radius`, always 2 blocks inside her home distance). She pauses at each point to look around. When a hostile comes near, she fights it as usual, then goes back to the loop. A point she can't reach is skipped that round.
 
 Without freedom mode, or without a fighting job, a banner does nothing. A shield and a banner share the offhand, so she either guards or patrols.
 
