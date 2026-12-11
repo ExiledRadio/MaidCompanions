@@ -14,7 +14,9 @@ They also follow a long jump inside one dimension (more than 48 blocks in one ti
 
 Every 2 seconds, a maid following you within 8 blocks (`quartermaster.range`) checks your hotbar and offhand. A stack at 8 or fewer (`quartermaster.threshold`) gets topped up from a matching stack in her inventory: the same item, damage and NBT.
 
-What she tops up is set by `quartermaster.items`:
+What she tops up is yours to pick: whatever is in her first 4 inventory slots (`quartermaster.pickSlots`). Put cobblestone, torches and steak there and she keeps exactly those coming, from all the stacks she carries. Her sugar and cake don't count.
+
+With nothing in those slots, she tops up what is on the `quartermaster.items` list:
 
 | Entry | Means |
 |---|---|

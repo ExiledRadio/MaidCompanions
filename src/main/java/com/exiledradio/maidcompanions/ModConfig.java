@@ -135,7 +135,13 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.quartermaster.enabled")
         public boolean enabled = true;
 
-        @Config.Comment({"What she tops up. Item ids (modid:name or modid:name:meta) or groups:",
+        @Config.Comment({"Her first this many inventory slots pick what she tops up: whatever is in them.",
+                "With nothing there (sugar and cake don't count), she tops up what is on the items list. 0: always the list."})
+        @Config.LangKey("config.maidcompanions.quartermaster.pickSlots")
+        @Config.RangeInt(min = 0, max = 18)
+        public int pickSlots = 4;
+
+        @Config.Comment({"What she tops up when her first slots are empty. Item ids (modid:name or modid:name:meta) or groups:",
                 "#torch (blocks that give light), #arrow, #food, #block (other placeable blocks), #firework."})
         @Config.LangKey("config.maidcompanions.quartermaster.items")
         public String[] items = {"#torch", "#arrow", "#food", "#block", "#firework"};

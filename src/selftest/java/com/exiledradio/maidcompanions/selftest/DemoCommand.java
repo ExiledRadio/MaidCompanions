@@ -156,6 +156,9 @@ public final class DemoCommand extends CommandBase {
             case "quartermaster":
                 hand = new ItemStack(Items.IRON_SWORD);
                 label = "Quartermaster";
+                // Her first four slots pick what she tops up: these four. Her sugar goes last.
+                maid.maidInventory.setInventorySlotContents(InventoryLittleMaid.maxInventorySize - 1, maid.maidInventory.getStackInSlot(0));
+                slot = 0;
                 maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Blocks.TORCH, 64));
                 maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Items.ARROW, 64));
                 maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Blocks.COBBLESTONE, 64));
