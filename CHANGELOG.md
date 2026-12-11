@@ -1,6 +1,6 @@
 # Changelog
 
-### 1.1.0 (in progress)
+### 1.1.0
 
 - **Harvester**: Farmer maids (a hoe) also harvest ripe cocoa and nether wart and replant them, take melons and pumpkins grown from a stem, and pick sweet berries (Village & Pillage Backport, Future MC) and glow berries (Caves & Cliffs Backport). More picked plants can be added in the config.
 - **Rancher** job: a lead in her hand. She breeds the animals around her with food from her inventory, up to 10 grown animals of each kind, and feeds the young so they grow faster. Tamed pets are left alone.
@@ -13,6 +13,7 @@
 - **Patrol** stance: a banner in a fighting maid's offhand, in freedom mode. She walks a loop around her home, pausing at each point, and fights what she meets.
 - **Miner** job: a pickaxe in her hand. Break into an ore while she follows you and she mines the rest of the vein, takes the drops, and lights the dark with torches from her inventory. Sneak-right-click her with a pickaxe and she strip mines on her own at that height, the way you face: a 2-high tunnel with side branches every 3 blocks. She keeps the ore, leaves the stone, puts up torches, and stays clear of water and lava.
 - **Merchant** job: emeralds in her hand. She sells what she carries to the villagers nearby through their own offers, as a player would, and keeps the emeralds. She never sells her sugar, cake, or what you list in the config.
+- **Porter** job: a chest minecart in her hand. Sneak-right-click a container holding a chest minecart and she delivers there: she fetches the loads of your maids working on their own nearby and carries them to it. Miners keep their torches.
 - **Fixes from play-testing**:
   - A maid's held items show as soon as you see her. Before, a crossbow or brush stayed invisible until her inventory changed or you opened it.
   - Work swings show: LittleMaidReengaged hid every job's arm swing from players.
@@ -23,7 +24,7 @@
   - Merchants take the experience a villager lets out on a trade.
   - Sorters skip an item that has nowhere to go and move on to the next. Before, she took it out, put it back, and took the same stack again forever.
   - A Lancer's spear (any item set in a maid's hand as she appears) shows from the start, not only after her first hit.
-  - Maids never hurt or knock back their master, other maids or their master's pets: a spear charge or a thrown trident passes them by.- **Porter** job: a chest minecart in her hand. Sneak-right-click a container holding a chest minecart and she delivers there: she fetches the loads of your maids working on their own nearby and carries them to it. Miners keep their torches.
+  - Maids never hurt or knock back their master, other maids or their master's pets: a spear charge or a thrown trident passes them by.
 - **Quartermaster**: what she tops up is yours to pick. She keeps whatever is in her first 4 inventory slots coming (`quartermaster.pickSlots`); with nothing there, the `quartermaster.items` list as before.
 - **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
 
