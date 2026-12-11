@@ -124,7 +124,15 @@ Put emeralds in her hand slot. She becomes a Merchant and sells what she carries
 
 She never sells her sugar or cake, anything in her hands or armor, or the items you list in `merchant.keep`. She doesn't pick up drops while she is a Merchant.
 
-## Porter
+## Porter (job)
+
+Put a chest minecart in her hand slot. She becomes a Porter. Show her where to deliver: hold a chest minecart yourself, sneak, and right-click the container (any kind: chest, barrel, Iron Chest, Sophisticated Storage). Your nearest Porter maid within 16 blocks takes it as her drop-off, and the action bar says so.
+
+She makes delivery runs for your maids working on their own (freedom mode) within 32 blocks of the drop-off (`porter.haulRange`). Once one has 9 stacks to spare (`porter.haulAt`) or a full inventory, the Porter walks over, takes everything but what that maid's job keeps, and carries it to the drop-off. She opens a chest's lid while she puts things in. What a maid keeps: her sugar and cake, a farmer's seeds, a rancher's feed, a beekeeper's bottles, a miner's torches. Sorters and Merchants are left alone, since their inventory is their work. When the drop-off is full she tries again a minute later.
+
+Other trigger items: `porter.triggers`, or LittleMaidReengaged's own `Trigger.ItemIds` config with `porter:modid:name`.
+
+## Any container
 
 LittleMaidReengaged's porter only fills vanilla chests. With this mod, a maid in freedom mode with a full inventory also uses any container within 12 blocks (`porter.range`) that has at least 18 slots (`porter.minSlots`): barrels, shulker boxes, Iron Chests, Sophisticated Storage and so on.
 

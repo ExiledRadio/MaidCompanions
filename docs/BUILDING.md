@@ -25,7 +25,7 @@ The build compiles against the dev jars with plain `compile` (never `deobfCompil
 ./gradlew runServer -Pselftest=all
 ```
 
-Suites: `weapons`, `follow`, `quartermaster`, `collector`, `porter`, `medic`, `harvester`, `rancher`, `beekeeper`, `archaeologist`, `sorter`, `lancer`, `harpooner`, `guard`, `patrol`, `miner`, `stripmine`, `merchant`, `arena`. `arena` runs last, over 30 real seconds of server ticks: a Lancer and a Harpooner left to LittleMaidReengaged's own targeting against husks, with nothing re-aimed by the test. The server stops itself and writes `eclipse/selftest-report.txt`. Mace and crossbow parts are skipped without Tricky Trials or Village & Pillage.
+Suites: `weapons`, `follow`, `quartermaster`, `collector`, `porter`, `medic`, `harvester`, `rancher`, `beekeeper`, `archaeologist`, `sorter`, `lancer`, `harpooner`, `guard`, `patrol`, `miner`, `stripmine`, `merchant`, and the live ones, which run last over real server ticks: `arena` (30 seconds: a Lancer and a Harpooner left to LittleMaidReengaged's own targeting against husks, with nothing re-aimed by the test), `sorterlive` (the demo's Sorter station), `friendly` (a master and a maid in the line of a lunge charge and a trident) and `porterlive` (a Porter's delivery run from a full maid 20 blocks off). The server stops itself and writes `eclipse/selftest-report.txt`. Mace and crossbow parts are skipped without Tricky Trials or Village & Pillage.
 
 The dev run dir needs `spawn-animals=true` in `eclipse/server.properties`: maids are animals, and vanilla deletes every animal on its first move when animal spawning is off.
 

@@ -106,7 +106,7 @@ public class SorterMode extends TriggerJob {
     }
 
     @Nullable
-    static IItemHandler handler(World world, BlockPos pos) {
+    public static IItemHandler handler(World world, BlockPos pos) {
         TileEntity tile = world.getTileEntity(pos);
         if (tile == null || tile.isInvalid() || !tile.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null)) {
             return null;

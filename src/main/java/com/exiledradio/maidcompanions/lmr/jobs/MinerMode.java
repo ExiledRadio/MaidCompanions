@@ -124,6 +124,12 @@ public class MinerMode extends TriggerJob {
         return 6580;
     }
 
+    /** Her torches stay with her: no porter takes or stores them. */
+    @Override
+    public boolean isCancelPutChestItemStack(String mode, ItemStack stack, int slot) {
+        return MODE.equals(mode) && stack.getItem() == Item.getItemFromBlock(Blocks.TORCH);
+    }
+
     @Override
     protected void addGoals(EntityAITasks defaultMove, EntityAITasks defaultTargeting) {
         defaultMove.addTask(26, new Mine(this));

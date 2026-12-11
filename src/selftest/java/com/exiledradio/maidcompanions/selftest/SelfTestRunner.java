@@ -66,6 +66,7 @@ public final class SelfTestRunner {
                 new ArenaLiveTest(),
                 new SorterLiveTest(),
                 new FriendlyLiveTest(),
+                new PorterLiveTest(),
                 new DemoBuild(),
                 new DemoSelfTest(),
         };

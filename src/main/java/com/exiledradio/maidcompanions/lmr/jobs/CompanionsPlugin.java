@@ -29,6 +29,9 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.miner.enabled) {
             manager.register(MinerMode.class);
         }
+        if (ModConfig.porter.job) {
+            manager.register(PorterMode.class);
+        }
         if (ModConfig.merchant.enabled) {
             manager.register(MerchantMode.class);
         }

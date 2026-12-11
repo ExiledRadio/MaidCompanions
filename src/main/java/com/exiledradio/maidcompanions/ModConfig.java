@@ -201,6 +201,27 @@ public final class ModConfig {
         @Config.Comment("Blocks she never puts things in, modid:name.")
         @Config.LangKey("config.maidcompanions.porter.blacklist")
         public String[] blacklist = {};
+
+        @Config.RequiresMcRestart
+        @Config.Comment("The Porter job: delivery runs from your maids working on their own to a container you show her.")
+        @Config.LangKey("config.maidcompanions.porter.job")
+        public boolean job = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a Porter when in her hand. Sneak-right-click a container holding one to make it her drop-off.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as porter:modid:name."})
+        @Config.LangKey("config.maidcompanions.porter.triggers")
+        public String[] triggers = {"minecraft:chest_minecart"};
+
+        @Config.Comment("How far from her drop-off the maids she hauls for may work, in blocks (8 up or down).")
+        @Config.LangKey("config.maidcompanions.porter.haulRange")
+        @Config.RangeInt(min = 4, max = 64)
+        public int haulRange = 32;
+
+        @Config.Comment("A maid gets a delivery run once she has this many stacks to spare (or a full inventory).")
+        @Config.LangKey("config.maidcompanions.porter.haulAt")
+        @Config.RangeInt(min = 1, max = 18)
+        public int haulAt = 9;
     }
 
     public static final class Medic {

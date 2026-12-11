@@ -23,7 +23,8 @@
   - Merchants take the experience a villager lets out on a trade.
   - Sorters skip an item that has nowhere to go and move on to the next. Before, she took it out, put it back, and took the same stack again forever.
   - A Lancer's spear (any item set in a maid's hand as she appears) shows from the start, not only after her first hit.
-  - Maids never hurt or knock back their master, other maids or their master's pets: a spear charge or a thrown trident passes them by.- **Quartermaster**: what she tops up is yours to pick. She keeps whatever is in her first 4 inventory slots coming (`quartermaster.pickSlots`); with nothing there, the `quartermaster.items` list as before.
+  - Maids never hurt or knock back their master, other maids or their master's pets: a spear charge or a thrown trident passes them by.- **Porter** job: a chest minecart in her hand. Sneak-right-click a container holding a chest minecart and she delivers there: she fetches the loads of your maids working on their own nearby and carries them to it. Miners keep their torches.
+- **Quartermaster**: what she tops up is yours to pick. She keeps whatever is in her first 4 inventory slots coming (`quartermaster.pickSlots`); with nothing there, the `quartermaster.items` list as before.
 - **Collector**: she walks to drops on snowy ground too. LittleMaidReengaged's own collecting looks from her feet, so a snow layer she stood in hid every drop from her.
 
 ### 1.0.1

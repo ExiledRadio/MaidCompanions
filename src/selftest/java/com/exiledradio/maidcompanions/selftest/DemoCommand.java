@@ -24,6 +24,7 @@ import net.minecraft.util.text.TextComponentString;
 
 import com.exiledradio.maidcompanions.lmr.combat.GuardStance;
 import com.exiledradio.maidcompanions.lmr.jobs.MinerMode;
+import com.exiledradio.maidcompanions.lmr.jobs.PorterMode;
 import com.exiledradio.maidcompanions.lmr.jobs.SorterMode;
 
 import net.blacklab.lmr.entity.littlemaid.mode.EntityModeBase;
@@ -45,8 +46,8 @@ import javax.annotation.Nullable;
 /**
  * {@code /maiddemo <job>}: a maid, already contracted to the player who runs it (or the player a command block's
  * {@code execute @p} names), dressed and stocked for one job. Following jobs: fencer, archer, medic, quartermaster,
- * collector, lancer, harpooner, guard. Station jobs work on their own (freedom mode) where the command points: porter,
- * patrol, harvester, rancher, beekeeper, archaeologist, sorter, merchant, miner; each readies its station's blocks
+ * collector, lancer, harpooner, guard. Station jobs work on their own (freedom mode) where the command points: porter
+ * (delivers to the nearest container), worker (a full load of cobblestone for the porter to fetch), patrol, harvester, rancher, beekeeper, archaeologist, sorter, merchant, miner; each readies its station's blocks
  * within 10 blocks (fills hives with honey, puts finds in suspicious sand, takes a trapped chest as the sorter's input,
  * gives a villager wheat and carrot offers, starts the miner's strip mine south). Also {@code hurt} (hurts, starves
  * and poisons you, for the medic) and {@code clear} (sends your maids away).
@@ -55,7 +56,7 @@ public final class DemoCommand extends CommandBase {
 
     static final List<String> JOBS = Arrays.asList("fencer", "archer", "medic", "quartermaster", "collector", "porter",
             "lancer", "harpooner", "guard", "patrol", "harvester", "rancher", "beekeeper", "archaeologist", "sorter", "merchant",
-            "miner", "hurt", "clear");
+            "miner", "worker", "hurt", "clear");
     static final int STATION = 10;
 
     @Override
@@ -238,10 +239,14 @@ public final class DemoCommand extends CommandBase {
                 label = "Miner";
                 maid.maidInventory.setInventorySlotContents(slot++, new ItemStack(Blocks.TORCH, 64));
                 break;
-            default: // porter
-                // Empty hands: an escort working on her own around this spot.
-                hand = ItemStack.EMPTY;
+            case "porter":
+                hand = new ItemStack(Items.CHEST_MINECART);
                 label = "Porter";
+                break;
+            default: // worker
+                // Empty hands: an escort working on her own around this spot, full, for the porter.
+                hand = ItemStack.EMPTY;
+                label = "Worker";
                 for (; slot < InventoryLittleMaid.maxInventorySize; slot++) {
                     maid.maidInventory.setInventorySlotContents(slot, new ItemStack(Blocks.COBBLESTONE, 64));
                 }
@@ -268,6 +273,8 @@ public final class DemoCommand extends CommandBase {
             if (mode instanceof SorterMode) {
                 BlockPos input = find(player.world, here, Blocks.TRAPPED_CHEST);
                 ((SorterMode) mode).setInput(input);
+            } else if (mode instanceof PorterMode) {
+                ((PorterMode) mode).setDropoff(findContainer(player.world, here));
             } else if (mode instanceof MinerMode) {
                 ((MinerMode) mode).strip(new BlockPos(maid), EnumFacing.SOUTH);
             }
@@ -275,7 +282,7 @@ public final class DemoCommand extends CommandBase {
         say(player, label + " is ready and contracted to you" + (station ? ", working here on her own (" + maid.getMaidModeString() + ")." : "."));
     }
 
-    static final List<String> STATIONS = Arrays.asList("porter", "patrol", "harvester", "rancher", "beekeeper", "archaeologist",
+    static final List<String> STATIONS = Arrays.asList("porter", "worker", "patrol", "harvester", "rancher", "beekeeper", "archaeologist",
             "sorter", "merchant", "miner");
 
     private static Iterable<BlockPos> around(BlockPos at) {
@@ -290,6 +297,18 @@ public final class DemoCommand extends CommandBase {
             }
         }
         return null;
+    }
+
+    /** The nearest container (anything with an item handler) near, or null. */
+    @Nullable
+    private static BlockPos findContainer(World world, BlockPos at) {
+        BlockPos best = null;
+        for (BlockPos p : around(at)) {
+            if (SorterMode.handler(world, p) != null && (best == null || p.distanceSq(at) < best.distanceSq(at))) {
+                best = p.toImmutable();
+            }
+        }
+        return best;
     }
 
     /** Every beehive near: full of honey. */

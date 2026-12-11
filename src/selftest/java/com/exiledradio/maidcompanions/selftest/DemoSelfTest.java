@@ -8,6 +8,7 @@ import com.exiledradio.maidcompanions.lmr.jobs.HarpoonerMode;
 import com.exiledradio.maidcompanions.lmr.jobs.LancerMode;
 import com.exiledradio.maidcompanions.lmr.jobs.MerchantMode;
 import com.exiledradio.maidcompanions.lmr.jobs.MinerMode;
+import com.exiledradio.maidcompanions.lmr.jobs.PorterMode;
 import com.exiledradio.maidcompanions.lmr.jobs.RancherMode;
 import com.exiledradio.maidcompanions.lmr.jobs.SorterMode;
 
@@ -131,8 +132,12 @@ final class DemoSelfTest implements SelfTest {
             work(m, 600);
             c.ok(c.world.isAirBlock(new BlockPos(108, 4, 0)) && c.world.isAirBlock(new BlockPos(108, 5, 0)), "miner: she digs into the stone");
 
-            press(c, server, "function maid:porter", new BlockPos(16, 4, 2), 0);
+            m = press(c, server, "function maid:porter", new BlockPos(16, 4, 2), 0);
             c.ok(String.valueOf(c.world.getBlockState(new BlockPos(18, 4, 2)).getBlock().getRegistryName()).endsWith(":barrel"), "porter: her barrel");
+            c.eq(PorterMode.MODE, m == null ? null : m.getMaidModeString(), "porter: her job");
+            c.eq(new BlockPos(18, 4, 2), m == null ? null : ((PorterMode) m.jobController.getActiveModeClass()).dropoff(), "porter: the barrel is her drop-off");
+            EntityLittleMaid worker = press(c, server, "", new BlockPos(17, 4, 22), 0);
+            c.ok(worker != null && "Worker".equals(worker.getCustomNameTag()) && worker.isFreedom(), "porter: a full worker 20 blocks south");
             for (EntityLittleMaid each : c.world.getEntitiesWithinAABB(EntityLittleMaid.class, new AxisAlignedBB(-20, 0, -20, 140, 20, 40))) {
                 each.setDead();
             }
