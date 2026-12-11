@@ -38,6 +38,50 @@ public final class ModConfig {
     @Config.LangKey("config.maidcompanions.porter")
     public static final Porter porter = new Porter();
 
+    @Config.Comment("Farmer maids (a hoe) also harvest cocoa, nether wart, melons, pumpkins and berries, and replant them.")
+    @Config.LangKey("config.maidcompanions.harvester")
+    public static final Harvester harvester = new Harvester();
+
+    @Config.Comment("Rancher maids: a lead in her hand makes her breed the animals around her with food from her inventory.")
+    @Config.LangKey("config.maidcompanions.rancher")
+    public static final Rancher rancher = new Rancher();
+
+    @Config.Comment("Beekeeper maids (Buzzy Bees Backport): a glass bottle in her hand makes her take honey from full hives.")
+    @Config.LangKey("config.maidcompanions.beekeeper")
+    public static final Beekeeper beekeeper = new Beekeeper();
+
+    @Config.Comment("Archaeologist maids (Trails & Tales Backport): a brush in her hand makes her brush suspicious sand and gravel.")
+    @Config.LangKey("config.maidcompanions.archaeologist")
+    public static final Archaeologist archaeologist = new Archaeologist();
+
+    @Config.Comment("Sorter maids: a chest in her hand makes her carry items from a chest you show her into the chests around.")
+    @Config.LangKey("config.maidcompanions.sorter")
+    public static final Sorter sorter = new Sorter();
+
+    @Config.Comment("Lancer maids (Tricky Trials Backport): a spear in her hand makes her fight with the spear: jabs, and a lunge charge every few seconds.")
+    @Config.LangKey("config.maidcompanions.lancer")
+    public static final Lancer lancer = new Lancer();
+
+    @Config.Comment("Harpooner maids (Update Aquatic Backport): a trident in her hand makes her throw it at targets from range.")
+    @Config.LangKey("config.maidcompanions.harpooner")
+    public static final Harpooner harpooner = new Harpooner();
+
+    @Config.Comment("The Guard stance: a shield in her offhand while she fights makes her a bodyguard.")
+    @Config.LangKey("config.maidcompanions.guard")
+    public static final Guard guard = new Guard();
+
+    @Config.Comment("The Patrol stance: a banner in her offhand while she fights in freedom mode makes her walk a loop around her home.")
+    @Config.LangKey("config.maidcompanions.patrol")
+    public static final Patrol patrol = new Patrol();
+
+    @Config.Comment("Miner maids: a pickaxe in her hand makes her mine the rest of each ore vein you break into.")
+    @Config.LangKey("config.maidcompanions.miner")
+    public static final Miner miner = new Miner();
+
+    @Config.Comment("Merchant maids: emeralds in her hand make her sell what she carries to villagers nearby.")
+    @Config.LangKey("config.maidcompanions.merchant")
+    public static final Merchant merchant = new Merchant();
+
     @Config.Comment("Any maid following you feeds you, heals you with potions and cures you with milk.")
     @Config.LangKey("config.maidcompanions.medic")
     public static final Medic medic = new Medic();
@@ -91,7 +135,13 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.quartermaster.enabled")
         public boolean enabled = true;
 
-        @Config.Comment({"What she tops up. Item ids (modid:name or modid:name:meta) or groups:",
+        @Config.Comment({"Her first this many inventory slots pick what she tops up: whatever is in them.",
+                "With nothing there (sugar and cake don't count), she tops up what is on the items list. 0: always the list."})
+        @Config.LangKey("config.maidcompanions.quartermaster.pickSlots")
+        @Config.RangeInt(min = 0, max = 18)
+        public int pickSlots = 4;
+
+        @Config.Comment({"What she tops up when her first slots are empty. Item ids (modid:name or modid:name:meta) or groups:",
                 "#torch (blocks that give light), #arrow, #food, #block (other placeable blocks), #firework."})
         @Config.LangKey("config.maidcompanions.quartermaster.items")
         public String[] items = {"#torch", "#arrow", "#food", "#block", "#firework"};
@@ -151,6 +201,27 @@ public final class ModConfig {
         @Config.Comment("Blocks she never puts things in, modid:name.")
         @Config.LangKey("config.maidcompanions.porter.blacklist")
         public String[] blacklist = {};
+
+        @Config.RequiresMcRestart
+        @Config.Comment("The Porter job: delivery runs from your maids working on their own to a container you show her.")
+        @Config.LangKey("config.maidcompanions.porter.job")
+        public boolean job = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a Porter when in her hand. Sneak-right-click a container holding one to make it her drop-off.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as porter:modid:name."})
+        @Config.LangKey("config.maidcompanions.porter.triggers")
+        public String[] triggers = {"minecraft:chest_minecart"};
+
+        @Config.Comment("How far from her drop-off the maids she hauls for may work, in blocks (8 up or down).")
+        @Config.LangKey("config.maidcompanions.porter.haulRange")
+        @Config.RangeInt(min = 4, max = 64)
+        public int haulRange = 32;
+
+        @Config.Comment("A maid gets a delivery run once she has this many stacks to spare (or a full inventory).")
+        @Config.LangKey("config.maidcompanions.porter.haulAt")
+        @Config.RangeInt(min = 1, max = 18)
+        public int haulAt = 9;
     }
 
     public static final class Medic {
@@ -176,6 +247,234 @@ public final class ModConfig {
         @Config.LangKey("config.maidcompanions.medic.range")
         @Config.RangeInt(min = 1, max = 16)
         public int range = 5;
+    }
+
+    public static final class Harvester {
+        @Config.Comment("Farmer maids harvest more than wheat, carrots, potatoes and beetroot.")
+        @Config.LangKey("config.maidcompanions.harvester.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("Ripe cocoa pods, replanted.")
+        @Config.LangKey("config.maidcompanions.harvester.cocoa")
+        public boolean cocoa = true;
+
+        @Config.Comment("Ripe nether wart, replanted.")
+        @Config.LangKey("config.maidcompanions.harvester.netherWart")
+        public boolean netherWart = true;
+
+        @Config.Comment("Melons and pumpkins grown from a stem. The stem stays.")
+        @Config.LangKey("config.maidcompanions.harvester.melonsAndPumpkins")
+        public boolean melonsAndPumpkins = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Plants she picks the way a player does, with a right-click, once ripe. Block ids, modid:name.",
+                "Ripe means a \"berries\" property that is true, or an \"age\" property at its top or one below."})
+        @Config.LangKey("config.maidcompanions.harvester.pickBlocks")
+        public String[] pickBlocks = {"villagerbackport:sweet_berry_bush", "futuremc:sweet_berry_bush",
+                "cavesandcliffsbackport:cave_vines", "cavesandcliffsbackport:cave_vines_plant"};
+
+        @Config.Comment("How far around her she looks, in blocks.")
+        @Config.LangKey("config.maidcompanions.harvester.range")
+        @Config.RangeInt(min = 2, max = 16)
+        public int range = 8;
+    }
+
+    public static final class Rancher {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Rancher job.")
+        @Config.LangKey("config.maidcompanions.rancher.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a rancher when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as rancher:modid:name."})
+        @Config.LangKey("config.maidcompanions.rancher.triggers")
+        public String[] triggers = {"minecraft:lead"};
+
+        @Config.Comment("She breeds a kind of animal only while fewer than this many grown ones of it are near her.")
+        @Config.LangKey("config.maidcompanions.rancher.cap")
+        @Config.RangeInt(min = 2, max = 64)
+        public int cap = 10;
+
+        @Config.Comment("She also feeds young animals so they grow up faster.")
+        @Config.LangKey("config.maidcompanions.rancher.feedYoung")
+        public boolean feedYoung = true;
+
+        @Config.Comment("How far around her she looks for animals, in blocks.")
+        @Config.LangKey("config.maidcompanions.rancher.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 16;
+    }
+
+    public static final class Beekeeper {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Beekeeper job. Does nothing without Buzzy Bees Backport.")
+        @Config.LangKey("config.maidcompanions.beekeeper.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a beekeeper when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as beekeeper:modid:name."})
+        @Config.LangKey("config.maidcompanions.beekeeper.triggers")
+        public String[] triggers = {"minecraft:glass_bottle"};
+
+        @Config.Comment({"She only takes honey from hives with a campfire below, as a player should.",
+                "Off, she takes it from any full hive; the bees come out but never turn on anyone."})
+        @Config.LangKey("config.maidcompanions.beekeeper.needsCampfire")
+        public boolean needsCampfire = true;
+
+        @Config.Comment("How far around her she looks for hives, in blocks.")
+        @Config.LangKey("config.maidcompanions.beekeeper.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 16;
+    }
+
+    public static final class Archaeologist {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Archaeologist job. Does nothing without Trails & Tales Backport.")
+        @Config.LangKey("config.maidcompanions.archaeologist.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid an archaeologist when in her hand, besides every brush. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as archaeologist:modid:name."})
+        @Config.LangKey("config.maidcompanions.archaeologist.triggers")
+        public String[] triggers = {"trailsandtalesbackport:brush"};
+
+        @Config.Comment("How far around her she looks for suspicious sand and gravel, in blocks.")
+        @Config.LangKey("config.maidcompanions.archaeologist.range")
+        @Config.RangeInt(min = 4, max = 32)
+        public int range = 12;
+    }
+
+    public static final class Sorter {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Sorter job.")
+        @Config.LangKey("config.maidcompanions.sorter.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a sorter when in her hand. Sneak-right-click a chest holding one to make it her input. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as sorter:modid:name."})
+        @Config.LangKey("config.maidcompanions.sorter.triggers")
+        public String[] triggers = {"minecraft:chest", "minecraft:trapped_chest", "trickytrialsbackport:copper_chest"};
+
+        @Config.Comment("How far across from her she looks for chests to fill, in blocks (8 up or down).")
+        @Config.LangKey("config.maidcompanions.sorter.range")
+        @Config.RangeInt(min = 4, max = 48)
+        public int range = 32;
+    }
+
+    public static final class Lancer {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Lancer job. Does nothing without Tricky Trials Backport.")
+        @Config.LangKey("config.maidcompanions.lancer.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a lancer when in her hand, besides every spear. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as lancer:modid:name."})
+        @Config.LangKey("config.maidcompanions.lancer.triggers")
+        public String[] triggers = {};
+
+        @Config.Comment("Seconds between a lancer's lunge charges, her power move. Between them she jabs.")
+        @Config.LangKey("config.maidcompanions.lancer.chargeCooldown")
+        @Config.RangeInt(min = 1, max = 120)
+        public int chargeCooldown = 8;
+    }
+
+    public static final class Harpooner {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Harpooner job. Does nothing without Update Aquatic Backport.")
+        @Config.LangKey("config.maidcompanions.harpooner.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a harpooner when in her hand, besides the trident. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as harpooner:modid:name."})
+        @Config.LangKey("config.maidcompanions.harpooner.triggers")
+        public String[] triggers = {};
+
+        @Config.Comment("How far she throws, in blocks. Closer than 4 blocks she fights in melee.")
+        @Config.LangKey("config.maidcompanions.harpooner.range")
+        @Config.RangeInt(min = 6, max = 32)
+        public int range = 16;
+    }
+
+    public static final class Guard {
+        @Config.Comment("The Guard stance. Off: a shield in her offhand does nothing.")
+        @Config.LangKey("config.maidcompanions.guard.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment({"How far from you a guarding maid may be drawn, in blocks. Farther, she drops her target and comes back.",
+                "She also leaves alone what is more than twice this far from you."})
+        @Config.LangKey("config.maidcompanions.guard.leash")
+        @Config.RangeInt(min = 4, max = 32)
+        public int leash = 8;
+    }
+
+    public static final class Patrol {
+        @Config.Comment("The Patrol stance. Off: a banner in her offhand does nothing.")
+        @Config.LangKey("config.maidcompanions.patrol.enabled")
+        public boolean enabled = true;
+
+        @Config.Comment("How far from her home she walks her loop, in blocks. Kept 2 blocks inside her home distance.")
+        @Config.LangKey("config.maidcompanions.patrol.radius")
+        @Config.RangeInt(min = 3, max = 24)
+        public int radius = 12;
+    }
+
+    public static final class Miner {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Miner job.")
+        @Config.LangKey("config.maidcompanions.miner.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a miner when in her hand, besides every pickaxe. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as miner:modid:name."})
+        @Config.LangKey("config.maidcompanions.miner.triggers")
+        public String[] triggers = {};
+
+        @Config.Comment("Blocks she treats as ore besides the ore dictionary's ore* entries. Block ids, modid:name.")
+        @Config.LangKey("config.maidcompanions.miner.ores")
+        public String[] ores = {};
+
+        @Config.Comment("The most blocks of one vein she mines after you break into it.")
+        @Config.LangKey("config.maidcompanions.miner.maxVein")
+        @Config.RangeInt(min = 1, max = 128)
+        public int maxVein = 32;
+
+        @Config.Comment("Strip mining: how long her main tunnel is. Sneak-right-click a miner with a pickaxe to start one.")
+        @Config.LangKey("config.maidcompanions.miner.tunnelLength")
+        @Config.RangeInt(min = 1, max = 256)
+        public int tunnelLength = 64;
+
+        @Config.Comment("Strip mining: how long the side branches are, every 3 blocks to both sides. 0: no branches.")
+        @Config.LangKey("config.maidcompanions.miner.branchLength")
+        @Config.RangeInt(min = 0, max = 64)
+        public int branchLength = 16;
+
+        @Config.Comment("She lights dark spots underground, and her strip mines every 8 blocks, with torches from her inventory.")
+        @Config.LangKey("config.maidcompanions.miner.torches")
+        public boolean torches = true;
+    }
+
+    public static final class Merchant {
+        @Config.RequiresMcRestart
+        @Config.Comment("The Merchant job.")
+        @Config.LangKey("config.maidcompanions.merchant.enabled")
+        public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Items that make a maid a merchant when in her hand. Item ids, modid:name.",
+                "LittleMaidReengaged's own Trigger.ItemIds config can add more as merchant:modid:name."})
+        @Config.LangKey("config.maidcompanions.merchant.triggers")
+        public String[] triggers = {"minecraft:emerald"};
+
+        @Config.Comment("Items she never sells, besides her sugar and cake and what is in her hands or armor. Item ids, modid:name.")
+        @Config.LangKey("config.maidcompanions.merchant.keep")
+        public String[] keep = {};
     }
 
     @Mod.EventBusSubscriber(modid = MaidCompanions.MOD_ID)

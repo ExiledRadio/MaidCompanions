@@ -20,5 +20,33 @@ public class CompanionsPlugin implements ILittleMaidPlugin {
         if (ModConfig.collector.enabled) {
             manager.register(CollectorMode.class);
         }
+        if (ModConfig.rancher.enabled) {
+            manager.register(RancherMode.class);
+        }
+        if (ModConfig.sorter.enabled) {
+            manager.register(SorterMode.class);
+        }
+        if (ModConfig.miner.enabled) {
+            manager.register(MinerMode.class);
+        }
+        if (ModConfig.porter.job) {
+            manager.register(PorterMode.class);
+        }
+        if (ModConfig.merchant.enabled) {
+            manager.register(MerchantMode.class);
+        }
+        // Optional mods: a job whose mod is missing is not registered, so no item picks it.
+        if (ModConfig.beekeeper.enabled && com.exiledradio.maidcompanions.compat.BuzzyBees.ready()) {
+            manager.register(BeekeeperMode.class);
+        }
+        if (ModConfig.archaeologist.enabled && com.exiledradio.maidcompanions.compat.TrailsAndTales.ready()) {
+            manager.register(ArchaeologistMode.class);
+        }
+        if (ModConfig.lancer.enabled && com.exiledradio.maidcompanions.compat.TrickyTrials.spearsReady()) {
+            manager.register(LancerMode.class);
+        }
+        if (ModConfig.harpooner.enabled && com.exiledradio.maidcompanions.compat.UpdateAquatic.tridentsReady()) {
+            manager.register(HarpoonerMode.class);
+        }
     }
 }

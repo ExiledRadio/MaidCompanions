@@ -24,9 +24,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * A maid following a player keeps their hotbar stocked: when a stack there of something on the
- * {@code quartermaster.items} list is down to the threshold, she tops it up from a matching stack (same item, damage
- * and tags) in her own inventory.
+ * A maid following a player keeps their hotbar stocked: when a stack there is down to the threshold, she tops it up
+ * from a matching stack (same item, damage and tags) in her own inventory.
+ *
+ * <p>What she tops up is hers to pick: whatever is in her first few inventory slots ({@code quartermaster.pickSlots},
+ * 4). With nothing there (her sugar and cake don't count), she tops up what is on the {@code quartermaster.items} list.
  *
  * <p>She never hands over sugar or cake (her contract), arrows while she is an archer, or light blocks while she is a
  * torch layer. Checked every two seconds, one player at a time on their own tick.
@@ -61,10 +63,13 @@ public final class Quartermaster {
         for (int slot = 0; slot <= 9; slot++) {
             int index = slot == 9 ? OFFHAND : slot;
             ItemStack stack = player.inventory.getStackInSlot(index);
-            if (stack.isEmpty() || !stack.isStackable() || stack.getCount() > ModConfig.quartermaster.threshold || !wanted(stack)) {
+            if (stack.isEmpty() || !stack.isStackable() || stack.getCount() > ModConfig.quartermaster.threshold) {
                 continue;
             }
             for (EntityLittleMaid maid : maids) {
+                if (!wantedBy(maid, stack)) {
+                    continue;
+                }
                 int need = stack.getMaxStackSize() - stack.getCount();
                 if (need <= 0) {
                     break;
@@ -74,7 +79,7 @@ public final class Quartermaster {
                     total += given;
                     stack.grow(given);
                     player.inventory.markDirty();
-                    maid.swingArm(net.minecraft.util.EnumHand.MAIN_HAND);
+                    com.exiledradio.maidcompanions.lmr.Maids.swing(maid);
                     player.world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_ITEM_PICKUP,
                             SoundCategory.PLAYERS, 0.2F, ((player.getRNG().nextFloat() - player.getRNG().nextFloat()) * 0.7F + 1.0F) * 2.0F);
                     if (ModConfig.quartermaster.message) {
@@ -119,6 +124,22 @@ public final class Quartermaster {
             return true;
         }
         return "TorchLayer".equals(mode) && isLight(stack);
+    }
+
+    /** What she tops up: what her first slots hold, or with nothing there, the list. */
+    boolean wantedBy(EntityLittleMaid maid, ItemStack stack) {
+        boolean picked = false;
+        for (int i = 0; i < Math.min(ModConfig.quartermaster.pickSlots, Maids.mainSlots()); i++) {
+            ItemStack pick = maid.maidInventory.getStackInSlot(i);
+            if (pick.isEmpty() || Maids.isContractFood(pick)) {
+                continue;
+            }
+            picked = true;
+            if (ItemStack.areItemsEqual(pick, stack) && ItemStack.areItemStackTagsEqual(pick, stack)) {
+                return true;
+            }
+        }
+        return !picked && wanted(stack);
     }
 
     boolean wanted(ItemStack stack) {

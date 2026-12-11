@@ -66,6 +66,24 @@ final class QuartermasterSelfTest implements SelfTest {
             maid.setPosition(master.posX + 20, 100, master.posZ);
             Hooks.quartermaster.restock(master);
             c.eq(1, master.inventory.getStackInSlot(0).getCount(), "nor one out of range");
+
+            // Her first slots pick what she tops up: cobblestone there, torches further down.
+            maid.setPosition(master.posX + 2, 100, master.posZ);
+            for (int i = 0; i < 18; i++) {
+                maid.maidInventory.setInventorySlotContents(i, ItemStack.EMPTY);
+            }
+            maid.maidInventory.setInventorySlotContents(0, new ItemStack(Items.SUGAR, 10));
+            maid.maidInventory.setInventorySlotContents(1, new ItemStack(Blocks.COBBLESTONE, 64));
+            maid.maidInventory.setInventorySlotContents(6, new ItemStack(Blocks.TORCH, 64));
+            master.inventory.setInventorySlotContents(4, new ItemStack(Blocks.COBBLESTONE, 2));
+            master.inventory.setInventorySlotContents(5, new ItemStack(Blocks.DIRT, 1));
+            Hooks.quartermaster.restock(master);
+            c.eq(64, master.inventory.getStackInSlot(4).getCount(), "cobblestone in her first slots: she tops it up");
+            c.eq(1, master.inventory.getStackInSlot(0).getCount(), "torches further down: not while she has picks");
+            maid.maidInventory.setInventorySlotContents(1, ItemStack.EMPTY);
+            Hooks.quartermaster.restock(master);
+            c.eq(64, master.inventory.getStackInSlot(0).getCount(), "her first slots empty (sugar aside): the list again, torches");
+            c.eq(1, master.inventory.getStackInSlot(5).getCount(), "she has no dirt: none given");
             maid.setDead();
         } finally {
             ModConfig.quartermaster.message = message;
